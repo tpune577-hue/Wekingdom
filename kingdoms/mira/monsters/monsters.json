@@ -16,7 +16,9 @@
         "item": "mira:mist_seed",
         "chance": 0.4
       }
-    ]
+    ],
+    "sound": "sfx/magic/hex",
+    "fx": "fx/astral/soul-lantern"
   },
   {
     "id": "mira:warden",
@@ -53,6 +55,8 @@
         "action": "rage",
         "text": "แก่นหินลุกโชน ผู้พิทักษ์คลุ้มคลั่ง!"
       }
-    ]
+    ],
+    "sound": "sfx/creatures/boss-roar",
+    "fx": "fx/astral/ghostwing"
   }
 ]

@@ -6,10 +6,12 @@ import { loadContent, loadHeroes } from './assets.ts';
 import { Fight } from './fight.ts';
 import { checkGraduation, dialogOpen } from './graduate.ts';
 import { connectWs, type Connect } from './net.ts';
+import { effect, setMuted, muted, sound } from './sound.ts';
 import { S } from './state.ts';
 import * as ui from './ui.ts';
 import { World } from './world.ts';
 
+const CUE = { level: 'sfx/jingles/crown-up', done: 'sfx/jingles/extra-life', quest: 'sfx/jingles/quest-start', craft: 'sfx/pickups/equip', gather: 'sfx/pickups/gem-pickup', water: 'sfx/world/water-drop' };
 const world = new World(), fight = new Fight();
 // ความละเอียดภายในราว 640×360 แล้วขยายเป็นจำนวนเต็มเท่า ให้พิกเซลเท่ากันทุกจุด
 const size = () => { const z = Math.max(1, Math.floor(Math.min(innerWidth / 600, innerHeight / 330))); return { z, w: Math.ceil(innerWidth / z), h: Math.ceil(innerHeight / z) }; };
@@ -26,6 +28,8 @@ export async function boot(connect: Connect = connectWs, embedded?: Parameters<t
 
   const slot = new URLSearchParams(location.search).get('p') ?? '1', key = `realm:${slot}`, saved = JSON.parse(store.get(key) ?? 'null') as { token: string; name: string; look: number } | null;
   ui.initChat(); document.getElementById('bagbtn')!.addEventListener('click', ui.toggleBag);
+  const mute = document.getElementById('mute')!, showMute = () => { mute.textContent = muted() ? 'เปิดเสียง' : 'ปิดเสียง'; }; showMute(); mute.addEventListener('click', () => { setMuted(!muted()); showMute(); });
+  addEventListener('click', (e) => { if ((e.target as Element).closest?.('button')) sound('sfx/interface/cursor', 0.5); });
   const KEYS: Record<string, string> = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right' };
   addEventListener('keydown', (e) => {
     if (e.target instanceof HTMLInputElement) { if (e.key === 'Escape') e.target.blur(); return; }
@@ -46,14 +50,14 @@ export async function boot(connect: Connect = connectWs, embedded?: Parameters<t
   });
 
   // ภาพของแผนที่ต้องโหลดเสร็จก่อนเริ่มฉากต่อสู้ (กรณีหลุดแล้วกลับเข้ามา) จึงต่อคิวกัน
-  let ended: Promise<unknown> = Promise.resolve(), entering: Promise<unknown> = Promise.resolve();
+  let realm = '', ended: Promise<unknown> = Promise.resolve(), entering: Promise<unknown> = Promise.resolve();
   const toWorld = () => { game.scene.sleep('fight'); game.scene.wake('world'); };
   function on(m: ServerMsg) {
     switch (m.t) {
       case 'error': ui.toast(m.text); break;
       case 'welcome': S.id = m.id; S.timeScale = m.timeScale; S.skew = m.now - Date.now(); if (S.battle) { fight.run++; fight.shown = []; S.battle = null; ui.hideBattle(); toWorld(); } break;
-      case 'map': S.skew = m.now - Date.now(); entering = ended.then(() => world.enter(m)); break;
-      case 'me': S.me = m.me; S.stats = m.stats; S.quests = m.quests; ui.hud(); ui.refreshPanel(); checkGraduation(); if (S.battle && !fight.busy) ui.battleUi(S.battle, false); break;
+      case 'map': S.skew = m.now - Date.now(); { const k = m.map.split(':')[0]; if (realm && k !== realm) sound('sfx/magic/portal', 0.7); realm = k; } entering = ended.then(() => world.enter(m)); break;
+      case 'me': if (S.me && ui.panelOpen() && m.me.gold !== S.me.gold) sound('sfx/pickups/star-coin', 0.7); S.me = m.me; S.stats = m.stats; S.quests = m.quests; ui.hud(); ui.refreshPanel(); checkGraduation(); if (S.battle && !fight.busy) ui.battleUi(S.battle, false); break;
       case 'join': if (world.ready) world.addPlayer(m.p); else world.msg?.players.push(m.p); break;
       case 'leave': world.drop(m.id); break;
       case 'walk': if (world.ready) world.onWalk(m); break;
@@ -64,12 +68,12 @@ export async function boot(connect: Connect = connectWs, embedded?: Parameters<t
       case 'monster': world.monster(m.id, m.gone); break;
       case 'mark': if (m.battle) world.marks.set(m.id, m.battle); else { world.marks.delete(m.id); ui.untag('b' + m.id); } break;
       case 'chat': { ui.chat(m.name, m.text); const w = world.who(m.id); if (w) w.say = { text: m.text, until: world.time.now + 5000 }; break; }
-      case 'toast': ui.toast(m.text, m.good); break;
+      case 'toast': ui.toast(m.text, m.good); if (m.cue) sound(CUE[m.cue], 0.8); if (m.cue === 'level' && world.ready && !S.battle) effect(world, 'fx/ui/rarity-pillar', world.me.sprite.x, world.me.sprite.y - 30); break;
       case 'talk': ui.openTalk(m); break;
-      case 'battle': S.deadline = Date.now() + m.left; void entering.then(() => { if (world.me) world.me.path = []; world.held = []; if (!S.battle) { game.scene.sleep('world'); game.scene.wake('fight'); } fight.open(m.battle); }); break;
+      case 'battle': S.deadline = Date.now() + m.left; void entering.then(() => { if (world.me) world.me.path = []; world.held = []; if (!S.battle) { sound('sfx/interface/menu-open'); game.scene.sleep('world'); game.scene.wake('fight'); } fight.open(m.battle); }); break;
       case 'ready': if (S.battle) { S.battle.ready = m.ready; if (!fight.busy) ui.battleUi(S.battle, false); } break;
       case 'round': S.deadline = Date.now() + m.left; void entering.then(() => fight.play(m.events, m.battle)); break;
-      case 'battle-end': ended = entering.then(() => fight.done()).then((ok) => { if (ok) { toWorld(); ui.result(m); } }); break;
+      case 'battle-end': ended = entering.then(() => fight.done()).then((ok) => { if (ok) { toWorld(); ui.result(m); sound(m.result === 'win' ? 'sfx/jingles/stage-clear' : m.result === 'fled' ? 'sfx/movement/landing' : 'sfx/jingles/game-over', 0.8); } }); break;
     }
   }
 }

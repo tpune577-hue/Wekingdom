@@ -13,6 +13,8 @@ export type Plot = { seed: string; owner: string; ownerName: string; at: number;
 export type Save = { chars: Record<string, Char>; plots: Record<string, Plot>; gathered: Record<string, number> };
 export type PlayerView = { id: string; name: string; look: number; level: number; x: number; y: number; to: Point | null; battle: string | null };
 export type QuestView = { id: string; name: string; text: string; description: string; state: 'offer' | 'active' };
+/** เหตุการณ์ที่จอเล่นเสียงให้ */
+export type Cue = 'level' | 'done' | 'quest' | 'craft' | 'gather' | 'water';
 export type ServerMsg =
   | { t: 'error'; text: string; fatal?: boolean }
   | { t: 'welcome'; id: string; timeScale: number; now: number }
@@ -26,7 +28,7 @@ export type ServerMsg =
   | { t: 'monster'; id: number; gone: boolean }
   | { t: 'mark'; battle: BattleMark | null; id: string }
   | { t: 'chat'; id: string; name: string; text: string }
-  | { t: 'toast'; text: string; good?: boolean }
+  | { t: 'toast'; text: string; good?: boolean; cue?: Cue }
   | { t: 'talk'; npc: string; lines: string[]; offers: QuestView[]; shop: string[] }
   | { t: 'battle'; battle: Battle; left: number } | { t: 'ready'; ready: string[] }
   | { t: 'round'; events: BattleEvent[]; battle: Battle; left: number }
@@ -124,7 +126,7 @@ export class Hub {
   private stop(p: Live) { const at = this.where(p); p.char.x = at.x; p.char.y = at.y; p.path = []; return at; }
   private view(p: Live): PlayerView { const at = this.where(p); return { id: p.char.id, name: p.char.name, look: p.char.look, level: p.char.level, ...at, to: p.path.at(-1) ?? null, battle: p.battle }; }
   private cast(map: string, m: ServerMsg, except?: string) { for (const p of this.live.values()) if (p.char.map === map && p.char.id !== except) p.send(m); }
-  private toast(p: Live, text: string, good = false) { p.send({ t: 'toast', text, good }); }
+  private toast(p: Live, text: string, good = false, cue?: Cue) { p.send({ t: 'toast', text, good, ...(cue && { cue }) }); }
   private key(p: Live, id: number) { return `${p.char.map}#${id}`; }
   private mark(r: Room): BattleMark { return { id: r.b.id, x: r.spot.x, y: r.spot.y, name: foes(r.b)[0].name, count: party(r.b).length }; }
   private gearOf(c: Char) { return Object.values(c.gear).map((g) => this.content.items.get(g!)).filter((g) => !!g); }
@@ -169,7 +171,7 @@ export class Hub {
     const from = c.level;
     if (c.level < R.MAX_LEVEL) c.exp += exp;
     while (c.level < R.MAX_LEVEL && c.exp >= R.expToNext(c.level)) { c.exp -= R.expToNext(c.level); c.level++; }
-    if (c.level > from) { this.toast(p, `เลเวลอัป! ตอนนี้เลเวล ${c.level}`, true); this.cast(c.map, { t: 'state', id: c.id, level: c.level, battle: p.battle }); }
+    if (c.level > from) { this.toast(p, `เลเวลอัป! ตอนนี้เลเวล ${c.level}`, true, 'level'); this.cast(c.map, { t: 'state', id: c.id, level: c.level, battle: p.battle }); }
     return { exp, gold, levelUp: c.level > from ? c.level : 0 };
   }
 
@@ -199,7 +201,7 @@ export class Hub {
     if (s.step < q.steps.length) return this.toast(p, `${q.name}: ${this.stepText(c, q.steps[s.step], 0)}`);
     delete c.quests[q.id]; c.done.push(q.id);
     const g = this.grant(p, kingdomOf(q.id), q.rewards.exp, q.rewards.gold, (q.rewards.items ?? []).filter((i) => this.content.items.has(i)));
-    this.toast(p, `สำเร็จ: ${q.name}  +${g.exp} EXP  +${g.gold} เหรียญ`, true);
+    this.toast(p, `สำเร็จ: ${q.name}  +${g.exp} EXP  +${g.gold} เหรียญ`, true, 'done');
   }
 
   // ---- คำสั่งจากผู้เล่น ----
@@ -218,7 +220,7 @@ export class Hub {
     if (m.t === 'accept') {
       const q = this.content.quests.get(m.quest);
       if (!q || !this.canOffer(c, q) || !map.objects.some((o) => o.type === 'npc' && o.name === q.giver && R.near(o, this.where(p), 2))) return;
-      c.quests[q.id] = { step: 0, n: 0 }; this.toast(p, `รับเควสต์: ${q.name}`, true); this.autoCollect(p, q); return this.me(p);
+      c.quests[q.id] = { step: 0, n: 0 }; this.toast(p, `รับเควสต์: ${q.name}`, true, 'quest'); this.autoCollect(p, q); return this.me(p);
     }
     if (m.t === 'buy' || m.t === 'sell') {
       const npc = this.content.npcs.get(m.npc), it = this.content.items.get(m.item);
@@ -257,7 +259,7 @@ export class Hub {
       if (!r || o?.type !== 'station' || o.name !== r.station || kingdomOf(r.id) !== kingdomOf(map.id) || !R.near(o, this.where(p), 2) || !this.canCraft(c, r)) return;
       if (Object.entries(r.inputs).some(([i, n]) => (c.bag[i] ?? 0) < n)) return this.toast(p, 'วัตถุดิบไม่พอ');
       for (const [i, n] of Object.entries(r.inputs)) add(c.bag, i, -n);
-      add(c.bag, r.output, r.count); this.toast(p, `ได้ ${this.content.items.get(r.output)?.name} ×${r.count}`, true);
+      add(c.bag, r.output, r.count); this.toast(p, `ได้ ${this.content.items.get(r.output)?.name} ×${r.count}`, true, 'craft');
       this.progress(p, { type: 'craft', id: r.output, n: r.count }); return this.me(p);
     }
     if (m.t === 'join') {
@@ -291,7 +293,7 @@ export class Hub {
       if (this.save.gathered[mine]) return this.toast(p, 'ตรงนี้เพิ่งเก็บไป รออีกสักพัก');
       const it = String(o.props.item); add(c.bag, it, 1);
       const until = (this.save.gathered[mine] = now + (Number(o.props.minutes) * 60_000) / this.timeScale);
-      p.send({ t: 'gathered', key, until }); this.toast(p, `ได้ ${this.content.items.get(it)?.name}`, true);
+      p.send({ t: 'gathered', key, until }); this.toast(p, `ได้ ${this.content.items.get(it)?.name}`, true, 'gather');
       for (const id of Object.keys(c.quests)) { const q = this.content.quests.get(id); if (q) this.autoCollect(p, q); }
       return this.me(p);
     }
@@ -309,12 +311,12 @@ export class Hub {
       if (ripe) {
         if (plot.owner !== c.id) return this.toast(p, `แปลงนี้เป็นของ ${plot.ownerName} เก็บแทนไม่ได้`);
         add(c.bag, s.grows!, 2); delete this.save.plots[key]; this.cast(c.map, { t: 'plot', key, plot: null });
-        this.toast(p, `เก็บเกี่ยว ${this.content.items.get(s.grows!)?.name} ×2`, true); this.progress(p, { type: 'harvest', id: s.grows!, n: 2 }); return this.me(p);
+        this.toast(p, `เก็บเกี่ยว ${this.content.items.get(s.grows!)?.name} ×2`, true, 'gather'); this.progress(p, { type: 'harvest', id: s.grows!, n: 2 }); return this.me(p);
       }
       if (plot.waters.includes(c.id)) return this.toast(p, 'รดน้ำต้นนี้ไปแล้ว');
       if (plot.waters.length >= R.MAX_WATER) return this.toast(p, 'ดินชุ่มเต็มที่แล้ว');
       plot.waters.push(c.id); this.cast(c.map, { t: 'plot', key, plot }); this.changed();
-      return this.toast(p, plot.owner === c.id ? 'รดน้ำแล้ว โตเร็วขึ้น 10%' : `ช่วย ${plot.ownerName} รดน้ำแล้ว`, true);
+      return this.toast(p, plot.owner === c.id ? 'รดน้ำแล้ว โตเร็วขึ้น 10%' : `ช่วย ${plot.ownerName} รดน้ำแล้ว`, true, 'water');
     }
     if (o.type === 'monster') {
       if (this.dead.has(key)) return;

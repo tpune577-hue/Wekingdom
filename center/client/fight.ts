@@ -1,12 +1,18 @@
 import Phaser from 'phaser';
 import type { Battle, BattleEvent, Fighter } from '../core/battle.ts';
+import { effect, preload, sound } from './sound.ts';
 import { S } from './state.ts';
 import * as ui from './ui.ts';
 
+/** ท่าของผู้เล่น: เสียงตอนออกท่า และเอฟเฟกต์ที่เป้าหมาย */
+const ACT: Record<string, { sound: string; fx?: string; self?: string }> = {
+  โจมตี: { sound: 'sfx/combat/moonblade', fx: 'fx/attack/sword-slash' }, ฟันหนัก: { sound: 'sfx/combat/heavy-crit', fx: 'fx/attack/samurai-slash' }, แสงเยียวยา: { sound: 'sfx/player/heart-bloom', fx: 'fx/astral/lotus-pulse' },
+  ป้องกัน: { sound: 'sfx/combat/iron-parry', self: 'fx/astral/aegis' }, ใช้ยา: { sound: 'sfx/pickups/potion', fx: 'fx/astral/lotus-pulse' },
+};
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** ฉากต่อสู้ด้านข้าง: เล่นผลที่ hub คำนวณมาแล้ว ไม่ตัดสินอะไรเอง */
 export class Fight extends Phaser.Scene {
-  sprites = new Map<string, Phaser.GameObjects.Sprite>(); hp = new Map<string, number>(); shown: Fighter[] = []; zoom = 2; queue: Promise<void> = Promise.resolve(); busy = 0; run = 0;
+  sprites = new Map<string, Phaser.GameObjects.Sprite>(); hp = new Map<string, number>(); shown: Fighter[] = []; zoom = 2; queue: Promise<void> = Promise.resolve(); act = { foe: false, fx: '' }; busy = 0; run = 0;
   constructor() { super('fight'); }
   open(b: Battle) {
     const fresh = !this.shown.length; S.battle = b;
@@ -19,8 +25,10 @@ export class Fight extends Phaser.Scene {
     this.children.removeAll(true); this.sprites.clear(); this.hp.clear(); const m = S.content.maps.get(b.map)!, W = this.scale.width, H = this.scale.height;
     this.add.rectangle(0, 0, W, H, 0x171a15).setOrigin(0); const key = `${m.id.split(':')[0]}/images/${m.props.battleBg}`;
     if (this.textures.exists(key)) this.add.image(W / 2, H * 0.5, key).setScale(Math.max(1, Math.ceil(Math.max(W / 800, (H * 0.8) / 450)))).setOrigin(0.5, 0.56);
-    this.layout();
+    this.layout(); preload(this, [...Object.values(ACT).flatMap((a) => [a.fx, a.self]), ...this.shown.map((f) => f.monster && S.content.monsters.get(f.monster)?.fx || undefined)]);
   }
+  /** ภาพโจมตีขยายเท่าตัวละคร ส่วนวงเวทใหญ่อยู่แล้ว */
+  fx(id: string, s: Phaser.GameObjects.Sprite) { effect(this, id, s.x, s.y - Math.min(s.displayHeight, 128) / 2, { scale: id.startsWith('fx/attack/') ? 2 : 1, flip: this.act.foe }); }
   spot(f: Fighter) {
     const W = this.scale.width, H = this.scale.height, side = this.shown.filter((x) => x.side === f.side), i = side.findIndex((x) => x.id === f.id), narrow = W < 520, spread = Math.min(W, 760), mid = W / 2;
     const base = H * (narrow ? 0.4 : 0.52);
@@ -49,12 +57,13 @@ export class Fight extends Phaser.Scene {
   }
   async show(e: BattleEvent) {
     const at = (id: string) => { const s = this.sprites.get(id); return s ? { s, x: s.x * this.zoom, y: (s.y - s.displayHeight * 0.55) * this.zoom } : null; };
-    if (e.t === 'act') { const a = at(e.who); if (!a) return; const foe = this.shown.find((f) => f.id === e.who)?.side === 'foe', x = a.s.x; if (e.label !== 'โจมตี') ui.floater(a.x, a.y - 40, e.label, 'word'); if (e.label === 'โจมตี' || e.label === 'ฟันหนัก') { this.tweens.add({ targets: a.s, x: x + (foe ? -34 : 34), duration: 110, yoyo: true, hold: 60, onComplete: () => a.s.setX(x) }); await wait(150); } else await wait(380); }
-    else if (e.t === 'hit') { const a = at(e.target); this.hp.set(e.target, e.hp); if (!a) return; ui.floater(a.x, a.y, `${e.amount}${e.blocked ? ' กัน' : ''}`, this.shown.find((f) => f.id === e.target)?.side === 'party' ? 'hurt' : ''); a.s.setTint(0xffc27a); setTimeout(() => a.s.active && a.s.clearTint(), 130); this.cameras.main.shake(90, 0.003); await wait(430); }
-    else if (e.t === 'heal') { const a = at(e.target); this.hp.set(e.target, e.hp); if (a) ui.floater(a.x, a.y, `+${e.amount}`, 'heal'); await wait(430); }
-    else if (e.t === 'ko') { const a = at(e.target); if (a) this.tweens.add({ targets: a.s, alpha: this.shown.find((f) => f.id === e.target)?.side === 'party' ? 0.35 : 0, duration: 260 }); await wait(280); }
+    if (e.t === 'act') { const a = at(e.who); if (!a) return; const foe = this.shown.find((f) => f.id === e.who)?.side === 'foe', x = a.s.x, mon = foe ? S.content.monsters.get(this.shown.find((f) => f.id === e.who)?.monster ?? '') : undefined, my = ACT[e.label];
+      this.act = { foe, fx: foe ? mon?.fx ?? '' : my?.fx ?? '' }; sound(foe ? mon?.sound ?? 'sfx/combat/quick-jab' : my?.sound ?? 'sfx/combat/quick-jab', 0.8); if (my?.self && !foe) this.fx(my.self, a.s); if (e.label !== 'โจมตี') ui.floater(a.x, a.y - 40, e.label, 'word'); if (e.label === 'โจมตี' || e.label === 'ฟันหนัก') { this.tweens.add({ targets: a.s, x: x + (foe ? -34 : 34), duration: 110, yoyo: true, hold: 60, onComplete: () => a.s.setX(x) }); await wait(150); } else await wait(380); }
+    else if (e.t === 'hit') { const a = at(e.target); this.hp.set(e.target, e.hp); if (!a) return; ui.floater(a.x, a.y, `${e.amount}${e.blocked ? ' กัน' : ''}`, this.shown.find((f) => f.id === e.target)?.side === 'party' ? 'hurt' : ''); if (this.act.fx) this.fx(this.act.fx, a.s); sound(this.act.foe ? 'sfx/player/player-hit' : 'sfx/combat/ground-slam', 0.6); a.s.setTint(0xffc27a); setTimeout(() => a.s.active && a.s.clearTint(), 130); this.cameras.main.shake(90, 0.003); await wait(430); }
+    else if (e.t === 'heal') { const a = at(e.target); this.hp.set(e.target, e.hp); if (a) { ui.floater(a.x, a.y, `+${e.amount}`, 'heal'); if (this.act.fx) this.fx(this.act.fx, a.s); } await wait(430); }
+    else if (e.t === 'ko') { const a = at(e.target); sound(this.act.foe ? 'sfx/player/knockout' : 'sfx/creatures/enemy-pop', 0.8); if (a) this.tweens.add({ targets: a.s, alpha: this.shown.find((f) => f.id === e.target)?.side === 'party' ? 0.35 : 0, duration: 260 }); await wait(280); }
     else if (e.t === 'flee') { const a = at(e.who); if (a) this.tweens.add({ targets: a.s, x: a.s.x - 90, alpha: 0, duration: 300 }); await wait(320); }
-    else if (e.t === 'phase') { ui.toast(e.text); this.cameras.main.shake(260, 0.006); await wait(800); }
+    else if (e.t === 'phase') { sound('sfx/creatures/boss-roar'); ui.toast(e.text); this.cameras.main.shake(260, 0.006); await wait(800); }
     else if (e.t === 'summon') { this.shown.push(e.fighter); this.layout(); await wait(350); }
   }
   /** รอแอนิเมชันรอบสุดท้ายจบก่อนปิดฉาก */

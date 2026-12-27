@@ -59,12 +59,13 @@ for (const s of ['SIGINT', 'SIGTERM'] as const) process.on(s, async () => {
 });
 
 // ---- เว็บ ----
-const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png' };
+const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.wav': 'audio/wav', '.md': 'text/plain; charset=utf-8' };
+const PACKED = new Set(['.png', '.wav']);
 type Cached = { stamp: number; body: Buffer; gz: Buffer | null; etag: string };
 const cache = new Map<string, Cached>();
 function file(p: string): Cached {
   const stamp = statSync(p).mtimeMs, old = cache.get(p); if (old?.stamp === stamp) return old;
-  const body = readFileSync(p), f = { stamp, body, gz: extname(p) === '.png' ? null : gzipSync(body), etag: `"${createHash('sha1').update(body).digest('base64url')}"` };
+  const body = readFileSync(p), f = { stamp, body, gz: PACKED.has(extname(p)) ? null : gzipSync(body), etag: `"${createHash('sha1').update(body).digest('base64url')}"` };
   cache.set(p, f); return f;
 }
 const http = createServer(async (req, res) => {
@@ -75,8 +76,9 @@ const http = createServer(async (req, res) => {
       const u = auth?.user(req), c = u && hub?.save.chars[Auth.token(u)];
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify({ required: !!auth, login: u?.login ?? null, char: c ? { name: c.name, look: c.look } : null })); return;
     }
+    if (path === '/library') { res.writeHead(302, { location: '/library/' }).end(); return; }
     if (auth && await auth.handle(req, res, url)) return;
-    const [base, rel] = path.startsWith('/content/') ? [join(ROOT, 'content'), path.slice(9)] : [join(ROOT, 'dist'), path === '/' ? 'index.html' : path.slice(1)];
+    const [base, rel] = path.startsWith('/content/') ? [join(ROOT, 'content'), path.slice(9)] : path.startsWith('/library/') ? [resolve(ROOT, '../library'), path.slice(9) || 'index.html'] : [join(ROOT, 'dist'), path === '/' ? 'index.html' : path.slice(1)];
     const p = resolve(base, rel);
     if (!p.startsWith(base + sep) || !existsSync(p) || !statSync(p).isFile()) { res.writeHead(404).end('not found'); return; }
     const f = file(p), head: Record<string, string> = { 'cache-control': 'no-cache', etag: f.etag, vary: 'accept-encoding', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY' };

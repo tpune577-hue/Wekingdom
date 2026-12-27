@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>คลังกลาง แดนตะเกียง</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#171a12;color:#ece5c9;font:16px/1.5 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:1;background:#171a12;border-bottom:2px solid #5f3f1a;padding:12px 16px;display:grid;gap:10px}h1{margin:0;font-size:22px;color:#f3b557}
+input{width:100%;max-width:420px;font:inherit;background:#0e100b;color:inherit;border:1px solid #6b6d55;padding:8px 12px}
+nav{display:flex;gap:6px;overflow-x:auto}button{font:inherit;color:inherit;background:#2f2519;border:1px solid #6a4d32;padding:6px 12px;min-height:40px;cursor:pointer;white-space:nowrap}button[aria-pressed=true]{background:#dcb04a;color:#241703}
+:focus-visible{outline:2px solid #7fd0b6;outline-offset:2px}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(160px,45%),1fr));gap:10px;padding:16px}
+article{background:#241d14;border:1px solid #4f3926;padding:8px;display:grid;gap:6px;align-content:end;min-width:0}article.wide{grid-column:span 2}
+canvas,article img{width:100%;height:auto;image-rendering:pixelated;background:#343b27}article button{width:100%}
+b{line-height:1.3}code{font-size:12px;color:#c9c3a6;overflow-wrap:anywhere}#n{margin:0;color:#b5b196}footer{padding:0 16px 24px;color:#b5b196}a{color:#f3b557}
+</style></head><body>
+<header><h1>คลังกลาง แดนตะเกียง</h1><input id="q" type="search" placeholder="ค้นหา เช่น sword, slime, portal" aria-label="ค้นหา"><nav id="tabs" aria-label="หมวด"></nav><p id="n" role="status"></p></header>
+<main id="list"></main><footer>สร้างด้วย <a href="https://github.com/selimagirel/OpenGameKit">OpenGameKit</a> © 2026 Selim.py สัญญา MIT</footer>
+<script>
+const TABS = { '': 'ทั้งหมด', 'sfx/': 'เสียง', 'fx/attack/': 'ท่าโจมตี', 'fx/astral/': 'เวท', 'fx/ui/': 'เอฟเฟกต์หน้าจอ', 'weapons/': 'อาวุธ', 'animals/': 'สัตว์', 'tiles/': 'พื้น', 'maps/': 'แผนที่', 'ui/': 'ชิ้นส่วนหน้าจอ' };
+const $ = (i) => document.getElementById(i), el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
+let all = [], tab = '', anim = []; const audio = new Audio(), still = matchMedia('(prefers-reduced-motion:reduce)');
+const seen = new IntersectionObserver((es) => { for (const e of es) { const a = e.target.anim; a.on = e.isIntersecting; if (a.on && !a.im) { a.im = new Image(); a.im.onload = () => draw(a, performance.now(), true); a.im.src = a.file; } } }, { rootMargin: '200px' });
+function draw(a, t, force) { if (!a.im?.complete || !a.im.naturalWidth) return; const f = still.matches ? a.frames >> 1 : Math.floor(t / a.ms) % a.frames; if (f === a.last && !force) return; a.last = f; const c = a.im.width / a.w, g = a.cv.getContext('2d'); g.clearRect(0, 0, a.w, a.h); g.drawImage(a.im, (f % c) * a.w, Math.floor(f / c) * a.h, a.w, a.h, 0, 0, a.w, a.h); }
+(function loop(t) { for (const a of anim) if (a.on) draw(a, t); requestAnimationFrame(loop); })(0);
+function card(e) {
+  const c = el('article', { className: /^(maps|ui\/(screen|panel))\//.test(e.id) ? 'wide' : '' });
+  if (e.id.startsWith('sfx/')) { const b = el('button', { type: 'button', textContent: '▶ ฟัง' }); b.onclick = () => { audio.src = e.file; audio.play().catch(() => {}); }; c.append(b); }
+  else if (e.frames) { const cv = el('canvas', { width: e.w, height: e.h, role: 'img' }); cv.setAttribute('aria-label', e.name); cv.anim = { ...e, cv }; anim.push(cv.anim); seen.observe(cv); c.append(cv); }
+  else c.append(el('img', { src: e.file, alt: e.name, loading: 'lazy' }));
+  const copy = el('button', { type: 'button', textContent: 'คัดลอก ID' }); copy.onclick = async () => { try { await navigator.clipboard.writeText(e.id); copy.textContent = 'คัดลอกแล้ว'; } catch { copy.textContent = 'คัดลอกไม่ได้ เลือกข้อความแทน'; } setTimeout(() => { copy.textContent = 'คัดลอก ID'; }, 1500); };
+  c.append(el('b', { textContent: e.name }), el('code', { textContent: e.id }), copy); return c;
+}
+function show() { seen.disconnect(); anim = []; const q = $('q').value.trim().toLowerCase(), hit = all.filter((e) => e.id.startsWith(tab) && `${e.id} ${e.name}`.toLowerCase().includes(q)); $('list').replaceChildren(...hit.map(card)); $('n').textContent = hit.length ? `${hit.length} ชิ้น` : 'ไม่พบ ลองคำอื่นเป็นภาษาอังกฤษ'; }
+$('tabs').append(...Object.entries(TABS).map(([k, v]) => { const b = el('button', { type: 'button', textContent: v }); b.setAttribute('aria-pressed', k === tab); b.onclick = () => { tab = k; for (const x of $('tabs').children) x.setAttribute('aria-pressed', x === b); show(); scrollTo(0, 0); }; return b; }));
+$('q').oninput = show; fetch('catalog.json').then((r) => r.json()).then((a) => { all = a; show(); }).catch(() => { $('n').textContent = 'โหลดรายการไม่ได้ เปิดหน้านี้ผ่านเกมที่ /library/'; });
+</script></body></html>

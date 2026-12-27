@@ -1,0 +1,487 @@
+{
+  "width": 256,
+  "height": 128,
+  "slots": [],
+  "borders": [
+    {
+      "name": "gold-bevel",
+      "x": 0,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "repeat": "tile",
+      "center": "transparent"
+    },
+    {
+      "name": "gold-scroll",
+      "x": 0,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "repeat": "tile",
+      "center": "transparent"
+    },
+    {
+      "name": "gold-zigzag",
+      "x": 0,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "repeat": "tile",
+      "center": "transparent"
+    },
+    {
+      "name": "gold-scallop",
+      "x": 0,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "repeat": "tile",
+      "center": "transparent"
+    },
+    {
+      "name": "violet-bevel",
+      "x": 32,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "repeat": "tile",
+      "center": "transparent"
+    },
+    {
+      "name": "violet-scroll",
+      "x": 32,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "repeat": "tile",
+      "center": "transparent"
+    },
+    {
+      "name": "violet-zigzag",
+      "x": 32,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "repeat": "tile",
+      "center": "transparent"
+    },
+    {
+      "name": "violet-scallop",
+      "x": 32,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "repeat": "tile",
+      "center": "transparent"
+    },
+    {
+      "name": "cyan-bevel",
+      "x": 64,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "repeat": "tile",
+      "center": "transparent"
+    },
+    {
+      "name": "cyan-scroll",
+      "x": 64,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "repeat": "tile",
+      "center": "transparent"
+    },
+    {
+      "name": "cyan-zigzag",
+      "x": 64,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "repeat": "tile",
+      "center": "transparent"
+    },
+    {
+      "name": "cyan-scallop",
+      "x": 64,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "repeat": "tile",
+      "center": "transparent"
+    },
+    {
+      "name": "bronze-bevel",
+      "x": 96,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "repeat": "tile",
+      "center": "transparent"
+    },
+    {
+      "name": "bronze-scroll",
+      "x": 96,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "repeat": "tile",
+      "center": "transparent"
+    },
+    {
+      "name": "bronze-zigzag",
+      "x": 96,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "repeat": "tile",
+      "center": "transparent"
+    },
+    {
+      "name": "bronze-scallop",
+      "x": 96,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "repeat": "tile",
+      "center": "transparent"
+    },
+    {
+      "name": "slate-bevel",
+      "x": 128,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "repeat": "tile",
+      "center": "transparent"
+    },
+    {
+      "name": "slate-scroll",
+      "x": 128,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "repeat": "tile",
+      "center": "transparent"
+    },
+    {
+      "name": "slate-zigzag",
+      "x": 128,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "repeat": "tile",
+      "center": "transparent"
+    },
+    {
+      "name": "slate-scallop",
+      "x": 128,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "repeat": "tile",
+      "center": "transparent"
+    },
+    {
+      "name": "blue-bevel",
+      "x": 160,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "repeat": "tile",
+      "center": "transparent"
+    },
+    {
+      "name": "blue-scroll",
+      "x": 160,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "repeat": "tile",
+      "center": "transparent"
+    },
+    {
+      "name": "blue-zigzag",
+      "x": 160,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "repeat": "tile",
+      "center": "transparent"
+    },
+    {
+      "name": "blue-scallop",
+      "x": 160,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "repeat": "tile",
+      "center": "transparent"
+    },
+    {
+      "name": "crimson-bevel",
+      "x": 192,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "repeat": "tile",
+      "center": "transparent"
+    },
+    {
+      "name": "crimson-scroll",
+      "x": 192,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "repeat": "tile",
+      "center": "transparent"
+    },
+    {
+      "name": "crimson-zigzag",
+      "x": 192,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "repeat": "tile",
+      "center": "transparent"
+    },
+    {
+      "name": "crimson-scallop",
+      "x": 192,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "repeat": "tile",
+      "center": "transparent"
+    },
+    {
+      "name": "green-bevel",
+      "x": 224,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "repeat": "tile",
+      "center": "transparent"
+    },
+    {
+      "name": "green-scroll",
+      "x": 224,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "repeat": "tile",
+      "center": "transparent"
+    },
+    {
+      "name": "green-zigzag",
+      "x": 224,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "repeat": "tile",
+      "center": "transparent"
+    },
+    {
+      "name": "green-scallop",
+      "x": 224,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "insets": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      },
+      "repeat": "tile",
+      "center": "transparent"
+    }
+  ]
+}

@@ -16,7 +16,9 @@
         "item": "tune:slime_gel",
         "chance": 0.8
       }
-    ]
+    ],
+    "sound": "sfx/creatures/slime-bounce",
+    "fx": "fx/attack/ground-pound"
   },
   {
     "id": "tune:boar",
@@ -42,6 +44,8 @@
         "action": "rage",
         "text": "หมูป่าตะกุยดิน มันโกรธแล้ว!"
       }
-    ]
+    ],
+    "sound": "sfx/combat/ground-slam",
+    "fx": "fx/attack/dash"
   }
 ]

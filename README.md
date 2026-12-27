@@ -47,13 +47,19 @@ npm run watch        # เปิดค้างไว้ แก้ไฟล์�
 เมื่อแยกอาณาจักรเป็น repo ของตัวเองแล้ว เปลี่ยน `repo` ใน `center/realm.json` เป็น URL `https://…` ของ repo สาธารณะนั้น
 `npm run sync` จะดึง ตรวจ แล้วใช้เวอร์ชันใหม่ ถ้าไม่ผ่านจะใช้เวอร์ชันเดิมต่อ
 
+## คลังภาพและเสียงกลาง
+
+`library/` มีของ 219 ชิ้นจาก [OpenGameKit](https://github.com/selimagirel/OpenGameKit) (MIT) ให้ทุกอาณาจักรใช้ เปิดเกมแล้วดูที่ `/library/` วิธีใช้อยู่ใน [library/README.md](library/README.md)
+
 ## โครงสร้าง
+
+- `library/` คลังภาพและเสียงกลาง
 
 - `center/core` กติกา การต่อสู้ และ hub ไม่ผูกกับ network หรือจอ
 - `center/client` จอเกม (Phaser)
 - `center/server` เว็บ WebSocket ล็อกอิน และที่เก็บเซฟ เล่นในเครื่องบันทึกที่ `center/data/save.json`
 - `center/tools` ตรวจ ดึง และสร้างอาณาจักร
 - `kingdoms/` อาณาจักรตัวอย่าง 2 แห่ง
-- `art/` สคริปต์วาดภาพตัวอย่าง (Python, numpy, Pillow)
+- `art/` สคริปต์วาดภาพตัวอย่างและสร้างคลังกลาง (Python, numpy, Pillow)
 
 ทดสอบด้วย `npm test` และ `npm run typecheck`

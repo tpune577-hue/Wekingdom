@@ -1,0 +1,47 @@
+{
+  "width": 320,
+  "height": 180,
+  "slots": [],
+  "buttons": [
+    {
+      "action": "advance",
+      "value": 0,
+      "x": 8,
+      "y": 103,
+      "w": 304,
+      "h": 69
+    },
+    {
+      "action": "pick",
+      "value": 1,
+      "x": 83,
+      "y": 149,
+      "w": 90,
+      "h": 15
+    },
+    {
+      "action": "pick",
+      "value": 2,
+      "x": 177,
+      "y": 149,
+      "w": 99,
+      "h": 15
+    }
+  ],
+  "frames": [
+    {
+      "x": 8,
+      "y": 103,
+      "w": 304,
+      "h": 69,
+      "style": "ornate"
+    },
+    {
+      "x": 79,
+      "y": 94,
+      "w": 70,
+      "h": 19,
+      "style": "plain"
+    }
+  ]
+}

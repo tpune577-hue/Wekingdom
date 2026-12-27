@@ -12,7 +12,7 @@ button:active:not(:disabled){translate:0 2px;filter:brightness(.92)}button:disab
 .targets button{min-height:36px;padding:0 4px}.targets [aria-pressed=true]{border-image-source:url("assets/ui/button-on.png");color:#fff}
 .x{border:0;border-image:none;min-height:38px}
 .look{padding:0}.look[aria-pressed=true]{border-image-source:url("assets/ui/button-on.png");background:none}
-input,dialog textarea{border:6px solid;border-image:url("assets/ui/slot.png") 3 fill/6px stretch;background:none;padding:4px 7px}#say{background:none}
+.fields input,input,dialog textarea{border:6px solid;border-image:url("assets/ui/slot.png") 3 fill/6px stretch;background:none;padding:4px 7px}#say{background:none}
 .item{grid-template-columns:40px 1fr auto}.item.realm{grid-template-columns:1fr auto}.item .icon{box-sizing:content-box;border:4px solid;border-image:url("assets/ui/slot.png") 2/4px stretch;background-color:#0e0c09}
 .bar{height:14px;padding:0;border:4px solid;border-image:url("assets/ui/slot.png") 2/4px stretch;background:#0e0c09}
 .bar i{background:repeating-linear-gradient(90deg,#0000 0 10px,#0006 10px 12px),linear-gradient(#e9906a 0 2px,#c4553c 2px 4px,#8e3528 4px)}
@@ -21,4 +21,4 @@ input,dialog textarea{border:6px solid;border-image:url("assets/ui/slot.png") 3 
 #battle{border-width:16px;left:50%;right:auto;translate:-50% 0;width:min(920px,100vw);bottom:0;padding:4px 8px calc(2px + env(safe-area-inset-bottom))}#round{color:var(--lamp)}
 .party li{gap:2px 8px}
 dialog{padding:8px 10px}.pass{border:10px solid;border-image:url("assets/ui/chip.png") 5/10px stretch;padding:4px 8px}
-@media(max-width:640px){dialog{padding:4px}.acts button{padding:0 2px}#battle{padding:0 0 env(safe-area-inset-bottom)}}
+@media(max-width:640px){#talkbox{width:calc(100vw - 210px)}dialog{padding:4px}.acts button{padding:0 2px}#battle{padding:0 0 env(safe-area-inset-bottom)}}

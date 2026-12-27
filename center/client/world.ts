@@ -4,6 +4,7 @@ import * as R from '../core/rules.ts';
 import type { GameMap, MapObject, Point } from '../core/types.ts';
 import { loadKingdomArt } from './assets.ts';
 import { LightLayer, type Lamp } from './light.ts';
+import { sound } from './sound.ts';
 import { S, hubNow, itemName } from './state.ts';
 import * as ui from './ui.ts';
 
@@ -17,6 +18,7 @@ class Walker {
     this.view = v; this.tile = { x: v.x, y: v.y }; const c = center(v);
     this.shadow = sc.add.ellipse(c.x, c.y, 20, 7, 0x0f110e, 0.55); this.sprite = sc.add.sprite(c.x, c.y, `hero${v.look}`, 0).setOrigin(0.5, 1); this.sync();
   }
+  onStep?: () => void;
   get moving() { return this.path.length > 0; }
   get next() { return this.path[0] ?? this.tile; }
   update(dt: number) {
@@ -24,7 +26,7 @@ class Walker {
     while (left > 0 && this.path.length) {
       const n = this.path[0]; this.dir = n.x < this.tile.x ? 1 : n.x > this.tile.x ? 2 : n.y < this.tile.y ? 3 : 0;
       const step = Math.min(left, 1 - this.t); this.t += step; left -= step; this.walked += step;
-      if (this.t >= 0.9999) { this.tile = n; this.path.shift(); this.t = 0; }
+      if (this.t >= 0.9999) { this.tile = n; this.onStep?.(); this.path.shift(); this.t = 0; }
     }
     this.sync();
   }
@@ -78,7 +80,8 @@ export class World extends Phaser.Scene {
       else if (o.type === 'portal') for (let i = 0; i < 3; i++) this.add.rectangle(c.x - 9 + i * 9, c.y - 14, 3, 3 + i % 2 * 3, 0xf6dc84, 0.9).setDepth(90002).setData('fly', i);
     }
     // ---- คน ----
-    this.me = new Walker(this, { id: S.id, name: S.me?.name ?? '', look: S.me?.look ?? 0, level: 1, x: msg.x, y: msg.y, to: null, battle: null });
+    let steps = 0;
+    this.me = new Walker(this, { id: S.id, name: S.me?.name ?? '', look: S.me?.look ?? 0, level: 1, x: msg.x, y: msg.y, to: null, battle: null }); this.me.onStep = () => { if (++steps % 2) sound('sfx/movement/grass-step', 0.25); };
     for (const p of msg.players) this.addPlayer(p);
     for (const b of msg.battles) this.marks.set(b.id, b);
     // ---- บรรยากาศ ----

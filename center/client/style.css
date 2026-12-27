@@ -30,7 +30,7 @@ input{background:#0e100b;border:1px solid var(--line);padding:8px 11px;width:100
 @keyframes place{12%,70%{opacity:1}}
 #toasts{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:grid;gap:6px;justify-items:center;width:min(440px,92vw)}#toasts div{background:var(--panel);border:1px solid var(--line);padding:6px 14px;text-align:center}#toasts .good{border-color:var(--lamp)}
 #talkbox{position:absolute;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:min(290px,56vw)}#log{margin-bottom:6px;text-shadow:0 1px 2px #000,0 0 5px #000;font-size:14px;overflow-wrap:anywhere}#log b{color:var(--mist)}#say{background:#0e100bcc}
-#bagbtn{position:absolute;right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}
+#tools{display:flex;gap:8px;position:absolute;right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}
 #panel{position:fixed;right:12px;top:12px;bottom:64px;margin:auto 0;height:fit-content;max-height:calc(100dvh - 76px);width:min(390px,calc(100vw - 24px));background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column}
 #panel[hidden],#battle[hidden],#login[hidden],#offline[hidden]{display:none}
 #panel header{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 16px;border-bottom:1px solid var(--line)}h2{font-size:18px}.x{border:0;background:none;min-width:38px;padding:0}
@@ -49,7 +49,7 @@ input{background:#0e100b;border:1px solid var(--line);padding:8px 11px;width:100
 .looks{display:flex;gap:8px}.look{flex:1;padding:6px;display:grid;place-items:center}.look span{width:64px;height:96px;background-size:256px 384px;image-rendering:pixelated}.look[aria-pressed=true]{border-color:var(--lamp);background:#3a321d}
 @media(max-width:640px){#battle{grid-template-columns:1fr;gap:9px}.party{grid-template-columns:1fr 1fr}.acts button{flex:1 1 30%;padding:7px 6px}h1{font-size:36px}#panel{top:auto}#toasts{top:96px}}
 @media(prefers-reduced-motion:reduce){.floater{animation-duration:.01s;animation-delay:.9s}}
-#hud:has(~#battle:not([hidden])) :is(#talkbox,#bagbtn,#quests){visibility:hidden}
+#hud:has(~#battle:not([hidden])) :is(#talkbox,#tools,#quests){visibility:hidden}
 
 dialog{margin:auto;width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto;padding:20px;background:#191c14;color:var(--text);border:1px solid var(--lamp)}dialog::backdrop{background:#0b0c08c7}dialog>*+*{margin-top:12px}dialog p{color:var(--dim)}dialog h2{font-size:22px;line-height:1.35;color:var(--lamp)}
 .pass{display:flex;gap:14px;align-items:center;padding:12px 14px;background:#7a4524;border:2px solid #c98148}.pass div{display:grid;min-width:0}.pass b{font-size:20px;overflow-wrap:anywhere}.pass span{color:#f0d3b4;font-size:14px}.pass .face{flex:none;width:64px;height:64px;background-color:#3a2214;background-repeat:no-repeat;background-size:256px 384px;background-position:0 0;image-rendering:pixelated}

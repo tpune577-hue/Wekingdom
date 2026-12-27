@@ -1,0 +1,46 @@
+{
+  "width": 320,
+  "height": 180,
+  "slots": [],
+  "buttons": [
+    {
+      "action": "cancel",
+      "value": 0,
+      "x": 69,
+      "y": 99,
+      "w": 85,
+      "h": 17
+    },
+    {
+      "action": "confirm",
+      "value": 1,
+      "x": 165,
+      "y": 99,
+      "w": 84,
+      "h": 17
+    }
+  ],
+  "frames": [
+    {
+      "x": 52,
+      "y": 52,
+      "w": 216,
+      "h": 76,
+      "style": "ornate"
+    },
+    {
+      "x": 69,
+      "y": 99,
+      "w": 85,
+      "h": 17,
+      "style": "plain"
+    },
+    {
+      "x": 165,
+      "y": 99,
+      "w": 84,
+      "h": 17,
+      "style": "plain"
+    }
+  ]
+}

@@ -18,6 +18,7 @@ export type Drop = { item: string; chance: number };
 export type Monster = Stats & {
   id: string; name: string; level: number; exp: number; gold: number; sprite: string; frame: number;
   boss?: boolean; drops?: Drop[]; phases?: Phase[];
+  sound?: string; fx?: string; // ID ในคลังกลาง library/ เล่นตอนมอนสเตอร์โจมตี
 };
 
 export type Npc = { id: string; name: string; sprite: string; lines: string[]; shop?: string[] };

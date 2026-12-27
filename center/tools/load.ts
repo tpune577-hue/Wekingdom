@@ -5,6 +5,7 @@ import { dirname, join, posix, relative, sep } from 'node:path';
 import type { Bundle, GameMap, Item, Kingdom, MapObject, Monster, Npc, Quest, Recipe } from '../core/types.ts';
 import { Content } from '../core/types.ts';
 import * as R from '../core/rules.ts';
+import { catalog } from './library.ts';
 
 export type Loaded = { bundle: Bundle | null; errors: string[]; warnings: string[] };
 const ALLOWED = /\.(json|tmj|tsj|png|md)$/i;
@@ -100,12 +101,14 @@ export function loadKingdom(dir: string, expectId?: string): Loaded {
   if (items.length) sheet('items', 'items.png', 32, 32);
   if (items.some((i) => i.kind === 'seed')) sheet('items', 'crops.png', 32, 32);
 
+  const lib = new Set(catalog().map((a) => a.id));
   const monsters = list<Monster>('monsters').map(([m, at]) => {
     num(at, m, 'level', 1, R.MAX_LEVEL); num(at, m, 'frame', 32, 256);
     num(at, m, 'hp', R.minMonsterHp(m.level), 100_000); num(at, m, 'atk', R.minMonsterAtk(m.level), 1000);
     num(at, m, 'def', 0, 500); num(at, m, 'spd', 1, 200);
     num(at, m, 'exp', 0, R.maxExp(m)); num(at, m, 'gold', 0, R.maxGold(m));
     sheet(at, m.sprite, m.frame, m.frame);
+    for (const [k, pre] of [['sound', 'sfx/'], ['fx', 'fx/']] as const) if (m[k] !== undefined && (typeof m[k] !== 'string' || !m[k].startsWith(pre) || (lib.size && !lib.has(m[k])))) err(at, `${k} "${m[k]}" ไม่มีในคลัง ดู ID ที่ขึ้นต้นด้วย ${pre} ด้วย npm run library`);
     for (const d of m.drops ?? []) num(at, d, 'chance', 0, 1, false);
     for (const p of m.phases ?? []) {
       num(at, p, 'below', 0, 1, false);
