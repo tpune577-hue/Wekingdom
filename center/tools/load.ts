@@ -108,6 +108,7 @@ export function loadKingdom(dir: string, expectId?: string): Loaded {
     num(at, m, 'def', 0, 500); num(at, m, 'spd', 1, 200);
     num(at, m, 'exp', 0, R.maxExp(m)); num(at, m, 'gold', 0, R.maxGold(m));
     sheet(at, m.sprite, m.frame, m.frame);
+    if (m.anim) { const im = images.get(`images/${m.sprite}`), n = im ? (im.w / m.frame) * (im.h / m.frame) : 0; num(at, m.anim, 'idle', 1, 60); num(at, m.anim, 'attack', 0, 60); if (im && m.anim.idle + m.anim.attack > n) err(at, `anim รวม ${m.anim.idle + m.anim.attack} เฟรม แต่ภาพมี ${n} เฟรม`); }
     for (const [k, pre] of [['sound', 'sfx/'], ['fx', 'fx/']] as const) if (m[k] !== undefined && (typeof m[k] !== 'string' || !m[k].startsWith(pre) || (lib.size && !lib.has(m[k])))) err(at, `${k} "${m[k]}" ไม่มีในคลัง ดู ID ที่ขึ้นต้นด้วย ${pre} ด้วย npm run library`);
     for (const d of m.drops ?? []) num(at, d, 'chance', 0, 1, false);
     for (const p of m.phases ?? []) {
@@ -118,7 +119,7 @@ export function loadKingdom(dir: string, expectId?: string): Loaded {
     return m;
   });
   const npcs = list<Npc>('npcs').map(([n, at]) => {
-    sheet(at, n.sprite, 32, 48);
+    const im = images.get(`images/${n.sprite}`); if (im && im.w === 576) { if (im.h !== 256 && im.h !== 320) err(at, `images/${n.sprite} แบบ LPC ต้องเป็น 576×256 (ไฟล์ walk) หรือ 576×320 (มีแถวยืนต่อท้าย)`); } else sheet(at, n.sprite, 32, 48);
     if (!Array.isArray(n.lines) || !n.lines.length || n.lines.some((l) => typeof l !== 'string' || l.length > 200)) err(at, 'lines ต้องเป็นข้อความอย่างน้อย 1 บรรทัด บรรทัดละไม่เกิน 200 ตัวอักษร');
     return n;
   });

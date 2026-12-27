@@ -17,7 +17,11 @@
         "chance": 0.7
       }
     ],
-    "sound": "sfx/creatures/slime-bounce"
+    "sound": "sfx/creatures/slime-bounce",
+    "anim": {
+      "idle": 4,
+      "attack": 4
+    }
   },
   {
     "id": "wintertime:elk",
@@ -30,7 +34,7 @@
     "exp": 36,
     "gold": 14,
     "sprite": "elk.png",
-    "frame": 64,
+    "frame": 96,
     "drops": [
       {
         "item": "wintertime:meat",
@@ -41,7 +45,11 @@
         "chance": 0.5
       }
     ],
-    "sound": "sfx/combat/quick-jab"
+    "sound": "sfx/combat/quick-jab",
+    "anim": {
+      "idle": 6,
+      "attack": 0
+    }
   },
   {
     "id": "wintertime:wolf",
@@ -65,7 +73,11 @@
         "chance": 0.5
       }
     ],
-    "sound": "sfx/combat/spin-attack"
+    "sound": "sfx/combat/spin-attack",
+    "anim": {
+      "idle": 6,
+      "attack": 5
+    }
   },
   {
     "id": "wintertime:bear",
@@ -100,7 +112,11 @@
         "action": "rage",
         "text": "หมีหิมะลุกขึ้นยืนสองขา มันโกรธแล้ว!"
       }
-    ]
+    ],
+    "anim": {
+      "idle": 6,
+      "attack": 3
+    }
   },
   {
     "id": "wintertime:bat",
@@ -120,7 +136,11 @@
         "chance": 0.5
       }
     ],
-    "sound": "sfx/creatures/bat-squeak"
+    "sound": "sfx/creatures/bat-squeak",
+    "anim": {
+      "idle": 6,
+      "attack": 3
+    }
   },
   {
     "id": "wintertime:guard",
@@ -133,7 +153,7 @@
     "exp": 76,
     "gold": 58,
     "sprite": "guard.png",
-    "frame": 64,
+    "frame": 96,
     "drops": [
       {
         "item": "wintertime:bone",
@@ -144,7 +164,11 @@
         "chance": 0.45
       }
     ],
-    "sound": "sfx/combat/iron-parry"
+    "sound": "sfx/combat/iron-parry",
+    "anim": {
+      "idle": 2,
+      "attack": 6
+    }
   },
   {
     "id": "wintertime:wraith",
@@ -169,11 +193,15 @@
       }
     ],
     "sound": "sfx/magic/ice-lance",
-    "fx": "fx/astral/ghostwing"
+    "fx": "fx/astral/ghostwing",
+    "anim": {
+      "idle": 3,
+      "attack": 3
+    }
   },
   {
     "id": "wintertime:king",
-    "name": "ราชันเหมันต์",
+    "name": "ราชันเงาเหมันต์",
     "level": 13,
     "hp": 760,
     "atk": 84,
@@ -201,13 +229,17 @@
         "below": 0.7,
         "action": "summon",
         "monster": "wintertime:guard",
-        "text": "ราชันเหมันต์ปลุกทหารเก่าขึ้นมา!"
+        "text": "ราชันเงาเหมันต์ปลุกทหารเก่าขึ้นมา!"
       },
       {
         "below": 0.35,
         "action": "rage",
-        "text": "บัลลังก์แตกร้าว ราชันเหมันต์เดือดดาล!"
+        "text": "บัลลังก์แตกร้าว ราชันเงาเหมันต์เดือดดาล!"
       }
-    ]
+    ],
+    "anim": {
+      "idle": 8,
+      "attack": 0
+    }
   }
 ]

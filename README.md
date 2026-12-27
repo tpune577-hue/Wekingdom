@@ -59,6 +59,7 @@ npm run watch        # เปิดค้างไว้ แก้ไฟล์�
 - `center/client` จอเกม (Phaser)
 - `center/server` เว็บ WebSocket ล็อกอิน และที่เก็บเซฟ เล่นในเครื่องบันทึกที่ `center/data/save.json`
 - `center/tools` ตรวจ ดึง และสร้างอาณาจักร
+- `art/lpc/` ภาพต้นฉบับ LPC ที่ใช้ประกอบตัวละครและมอนสเตอร์ พร้อมรายชื่อผู้วาดใน `credits.json` (หน้าอ่านง่ายอยู่ที่ `library/credits.html`) สั่งประกอบใหม่ด้วย `python3 art/make.py lpc.py`
 - `kingdoms/` ทุ่งตะเกียง (ด่านเริ่มเกม), ป่าหมอกสน (ตัวอย่าง) และ Wintertime (เมืองเหนือ)
 - `art/` สคริปต์วาดภาพตัวอย่างและสร้างคลังกลาง (Python, numpy, Pillow)
 

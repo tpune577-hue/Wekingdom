@@ -16,10 +16,15 @@ test('หยิบของทุกแบบใส่อาณาจักร�
   const d = join(tmp, 'tune'); cpSync(join(ROOT, 'kingdoms/tune'), d, { recursive: true }); const before = readPng(readFileSync(join(d, 'images/items.png')));
   const icons = ['weapons/winter-oath', 'weapons/briar-song'].map((i) => Number(/"icon": (\d+)/.exec(add(i, d).join())![1])); assert.equal(icons[1], icons[0] + 1);
   const now = readPng(readFileSync(join(d, 'images/items.png'))); assert.ok(now.px.subarray(0, icons[0] >> 3 << 15).equals(before.px.subarray(0, icons[0] >> 3 << 15)), 'ไอคอนเดิมต้องไม่เปลี่ยน');
-  for (const a of catalog()) if (/^(tiles|maps|animals)\//.test(a.id)) add(a.id, d);
+  for (const a of catalog()) if (/^(tiles|maps|animals|people|monsters)\//.test(a.id)) add(a.id, d);
   mob(d, { sprite: 'fox.png', frame: 96, sound: 'sfx/creatures/goblin', fx: 'fx/attack/fireball' });
   const r = loadKingdom(d, 'tune'); assert.deepEqual(r.errors, []); assert.equal(r.bundle!.maps.length, loadKingdom(join(ROOT, 'kingdoms/tune')).bundle!.maps.length + 4);
   assert.match(readFileSync(join(d, 'CREDITS.md'), 'utf8'), /weapons\/winter-oath.*MIT/);
+  assert.match(readFileSync(join(d, 'CREDITS.md'), 'utf8'), /monsters\/polar-bear.*CC-BY-SA/);
+  const npc = (v: string) => { const f = join(d, 'npcs/npcs.json'), j = JSON.parse(readFileSync(f, 'utf8')); j[0].sprite = v; writeFileSync(f, JSON.stringify(j)); };
+  mob(d, { sprite: 'polar-bear.png', frame: 64, anim: catalog().find((a) => a.id === 'monsters/polar-bear')!.anim }); npc('student.png'); assert.deepEqual(loadKingdom(d, 'tune').errors, []);
+  mob(d, { anim: { idle: 6, attack: 30 } }); assert.match(loadKingdom(d, 'tune').errors.join(), /anim รวม 36 เฟรม/); mob(d, { anim: undefined });
+  npc('wild.png'); assert.match(loadKingdom(d, 'tune').errors.join(), /ไม่พบภาพ/); npc('student.png');
   mob(d, { sound: 'sfx/nope' }); assert.match(loadKingdom(d, 'tune').errors.join(), /ไม่มีในคลัง/);
   assert.throws(() => add('weapons/nope', d)); assert.throws(() => add('tiles/forest', tmp));
 });

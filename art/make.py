@@ -129,76 +129,6 @@ def orenode(r, seed):
     for x, y in ((13, 21), (24, 16), (22, 29), (35, 28)): b.poly([(x-4, y), (x, y-5), (x+4, y-1), (x+1, y+4)], r, lambda X, Y: np.where(X > x, .62, .96), 0)
     return b
 
-# ---------------- ตัวละคร 32x48: แถว ลง ซ้าย ขวา ขึ้น / คอลัมน์ ยืน ก้าว ยืน ก้าว ----------------
-def person(cloth, kind='hood', trim='gold', hair='wood'):
-    S = Buf(128, 192)
-    def fr(d, f):
-        b = Buf(32, 48); step = (0, 1, 0, -1)[f]; bob = 1 if step else 0; Y = bob
-        for sx, k in ((11, step), (18, -step)): b.rect(sx+(0 if d in 'du' else k*2), 40-(1 if k > 0 else 0), 4, 5, 'wood', .3, 0)
-        w = 10 if d in 'du' else 8.5
-        b.poly([(16-w*.62, 22+Y), (16+w*.62-1, 22+Y), (16+w, 40), (16-w, 40)], cloth, lambda x, y: .74-(x-16+w)/(2*w)*.42-.16*(y > 37)-.12*(abs(x-16-step) < 1)*(d != 'u'), .07, 3)
-        if d in 'du': b.rect(6, 25+Y+max(step, 0), 4, 9, cloth, .62, 0); b.rect(22, 25+Y+max(-step, 0), 4, 9, cloth, .34, 0)
-        else: b.rect(14+step*2, 25+Y, 4, 10, cloth, .66, 0)
-        b.rect(10, 23+Y, 12, 2, trim, .62, 0)
-        if kind == 'hood':
-            b.blob(16, 14+Y, 10.5, 11, cloth, bias=.04, amp=.05, rough=0)
-            if d == 'd': b.blob(16, 16+Y, 7, 7, 'ink', rough=0, amp=0, bias=-.3); [b.rect(x, 15+Y, 2, 3, 'gold', .97, 0) for x in (12, 18)]
-            elif d == 'l': b.blob(11.5, 16+Y, 5, 7, 'ink', rough=0, amp=0, bias=-.3); b.rect(9, 15+Y, 2, 3, 'gold', .97, 0)
-            b.rect(15, 2+Y, 3, 3, cloth, .8, 0)
-        else:
-            b.blob(16, 14+Y, 8, 9, hair if d == 'u' else 'skin', amp=.03, rough=0, bias=.12)
-            if d == 'd': [b.rect(x, 14+Y, 2, 2, 'ink', .1, 0) for x in (12, 18)]
-            elif d == 'l': b.rect(10, 14+Y, 2, 2, 'ink', .1, 0)
-            if kind == 'beard' and d != 'u': b.blob(16 if d == 'd' else 13, 21+Y, 6, 5, 'bone', amp=.05, rough=.1, clip=b.y > 17+Y)
-            if kind == 'straw': b.blob(16, 9+Y, 13, 4, 'gold', bias=-.05, rough=0, amp=.1); b.blob(16, 6+Y, 7, 5, 'gold', bias=.02, rough=0, amp=.1); b.rect(9, 8+Y, 14, 2, 'red', .5, 0)
-            else: b.blob(16, 8+Y, 9, 6, hair, rough=.1, amp=.1, bias=.05)
-            if kind == 'long' and d != 'u': [b.rect(x, 9+Y, 3, 14, hair, .5) for x in ((7, 22) if d == 'd' else (18, 21))]
-        if d == 'd' and kind == 'hood': b.rect(23, 32+Y, 5, 6, 'gold', .95, 0); b.rect(24, 30+Y, 3, 2, 'ink', .5, 0)
-        return b.outline()
-    for r, d in enumerate('dlru'):
-        for f in range(4): S.paste(fr('l', f).flip() if d == 'r' else fr(d, f), f*32, r*48)
-    return S
-
-# ---------------- มอนสเตอร์ 4 เฟรม ----------------
-def strip(n, fn): S = Buf(n*4, n); [S.paste(fn(f).outline(), f*n, 0) for f in range(4)]; return S
-def slime(ramp):
-    def fr(f):
-        b = Buf(64, 64); q = (0, 2, 3, 2)[f]; cy = 47+q/2; rx, ry = 19+q*.7, 15-q; b.blob(32, cy, rx, ry, ramp, bias=.02, amp=.06, rough=.04)
-        b.a[60:] = False; b.blob(32, cy+5, rx*.72, ry*.45, ramp, bias=.16, rough=0, amp=.04)
-        for x in (25, 36): b.rect(x, cy-3, 4, 6, 'ink', .05, 0); b.rect(x, cy-3, 2, 2, 'bone', .95, 0)
-        b.rect(20, cy-ry+5, 6, 2, ramp, .97, 0); b.rect(18, cy-ry+7, 2, 3, ramp, .97, 0); b.blob(41, cy-ry+7, 2.5, 2, ramp, bias=.3, rough=0); return b
-    return strip(64, fr)
-def wisp():
-    def fr(f):
-        b = Buf(64, 64); y = 28+(0, -2, -3, -1)[f]
-        for i in range(6): b.blob(32+np.sin(i*1.1+f*1.57)*i*.9, y+8+i*4.6, 11-i*1.7, 6, 'teal', bias=-.08-i*.05, rough=.2, seed=i+f)
-        b.blob(32, y, 14, 13, 'teal', bias=.12, rough=.08); b.blob(32, y+1, 9, 8, 'bone', bias=.1, rough=0, amp=.03)
-        for x in (27, 34): b.rect(x, y-1, 3, 5, 'ink', .05, 0)
-        return b
-    return strip(64, fr)
-def boar():
-    def fr(f):
-        b = Buf(64, 64); k = (0, 1, 0, -1)[f]
-        for x in (17, 25, 39, 46): b.rect(x, 48, 5, 11, 'wood', .22)
-        b.blob(33, 40+k*.5, 21, 14, 'dirt', amp=.16, rough=.12, seed=2); b.blob(17, 43+k, 11, 10, 'dirt', bias=.06, rough=.08, seed=3); b.blob(8, 47+k, 5, 4, 'skin', bias=-.1, rough=0)
-        for i in range(8): b.rect(20+i*4, 26+abs(i-3)//2, 3, 6, 'ink', .7)
-        b.rect(14, 39+k, 3, 3, 'gold', .9, 0); b.rect(10, 50+k, 2, 5, 'bone', .9, 0); b.rect(15, 50+k, 2, 5, 'bone', .9, 0); b.poly([(20, 32+k), (27, 26+k), (28, 36+k)], 'wood', .4); return b
-    return strip(64, fr)
-def warden():
-    def fr(f):
-        b = Buf(128, 128); k = (0, 1, 2, 1)[f]
-        for x in (38, 72): b.blob(x+9, 108, 14, 16, 'slate', bias=-.08, seed=x)
-        b.a[121:] = False
-        b.blob(64, 72+k, 37, 36, 'slate', amp=.2, rough=.12, seed=1); b.blob(25, 76+k*2, 14, 25, 'slate', bias=.03, rough=.14, seed=2); b.blob(103, 76+k*2, 14, 25, 'slate', bias=-.12, rough=.14, seed=3); b.blob(23, 102+k*2, 13, 11, 'slate', bias=.06, seed=4); b.blob(105, 102+k*2, 13, 11, 'slate', bias=-.08, seed=5)
-        b.blob(64, 34+k, 22, 19, 'slate', bias=.04, rough=.1, seed=6)
-        for x, y, r in ((44, 48, 15), (82, 47, 14), (26, 56, 9), (64, 17, 12), (58, 90, 13)): b.blob(x, y+k, r, r*.5, 'moss', bias=.08, rough=.5, seed=x)
-        for s in (-1, 1):
-            for i in range(5): b.blob(64+s*(17+i*4.4), 24+k-i*4.6, 4.3-i*.5, 5, 'bone', bias=.04-i*.01, rough=.05)
-            b.blob(64+s*(33), 13+k, 6, 2.6, 'bone', rough=0)
-        b.rect(48, 31+k, 32, 9, 'ink', .05, 0); [b.rect(x, 33+k, 6, 5, 'teal', .97, 0) for x in (52, 70)]
-        b.blob(64, 74+k, 9, 10, 'teal', bias=.2, rough=0, amp=.05); [b.rect(x, y+k, 2, 10, 'teal', .7, 0) for x, y in ((50, 66), (76, 80), (46, 82), (80, 62))]; return b
-    return strip(128, fr)
-
 # ---------------- ไอคอน 32x32 / พืช ----------------
 def icons(fns): S = Buf(256, 32*((len(fns)+7)//8)); [S.paste(f(Buf(32, 32)).outline(), i % 8*32, i//8*32) for i, f in enumerate(fns)]; return S
 bag = lambda r: lambda b: b.blob(16, 19, 9, 9, 'cloth', rough=.05).rect(11, 9, 10, 3, 'wood', .6, 0).blob(16, 20, 4, 4, r, bias=.2, rough=0)
@@ -307,4 +237,4 @@ def fill_edges(m, open_cells):
     """ช่องขอบแผนที่กันเดินออก: ใช้ชั้น walls เป็นพุ่มมืด ๆ ไม่ได้ จึงวาง prop ทึบทุกช่องที่เหลือ"""
     return
 import sys
-for _f in sys.argv[1:] or ['worlds.py', 'winter.py']: exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), _f)).read())  # python3 make.py winter.py = เฉพาะ Wintertime
+for _f in [*(f for f in sys.argv[1:] or ['worlds.py', 'winter.py'] if f != 'lpc.py'), 'lpc.py']: exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), _f)).read())  # python3 make.py winter.py = เฉพาะ Wintertime  ตัวละครกับมอนสเตอร์มาจาก lpc.py เสมอ

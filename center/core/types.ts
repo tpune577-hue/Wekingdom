@@ -17,6 +17,7 @@ export type Phase = { below: number; action: 'rage' | 'summon'; monster?: string
 export type Drop = { item: string; chance: number };
 export type Monster = Stats & {
   id: string; name: string; level: number; exp: number; gold: number; sprite: string; frame: number;
+  anim?: { idle: number; attack: number }; // จำนวนเฟรมในแถวภาพ: ยืนก่อน ต่อด้วยโจมตี ไม่ใส่ = วนทุกเฟรม
   boss?: boolean; drops?: Drop[]; phases?: Phase[];
   sound?: string; fx?: string; // ID ในคลังกลาง library/ เล่นตอนมอนสเตอร์โจมตี
 };

@@ -1,9 +1,9 @@
-def kingdom(kid, ts, props, people, monsters, icon, crop, bgs):
+def kingdom(kid, ts, props, nodes, icon, crop, bgs):
     global PROPS, PIMG
     d = f'{OUT}/{kid}'; [os.makedirs(f'{d}/{x}', exist_ok=True) for x in ('images/props', 'maps')]
     PROPS = list(props); PIMG = props; ts.save(f'{d}/images/tileset.png')
     for n, b in props.items(): b.save(f'{d}/images/props/{n}.png')
-    for n, b in {**people, **monsters}.items(): b.save(f'{d}/images/{n}.png')
+    for n, b in nodes.items(): b.save(f'{d}/images/{n}.png')
     icon.save(f'{d}/images/items.png'); crop.save(f'{d}/images/crops.png')
     for n, b in bgs.items(): b.save(f'{d}/images/{n}.png', optimize=True)
     return d
@@ -12,7 +12,7 @@ seg = lambda pts, r: (lambda x, y: np.min([np.hypot(x-(a[0]+np.clip(((x-a[0])*(b
 # ================= ทุ่งตะเกียง =================
 tprops = dict(oak=tree('leaf', 3), oak2=tree('leaf', 21, 88, 116), autumn=tree('autumn', 8), house=house('cloth', 'roof', 4), lamp=lamp(), gate=gate('stone', 'teal'), crate=crate(), barrel=barrel(), fence=fence(), bush=bush('leaf', 5), rock=rock('stone', 6), well=well(), furnace=furnace(), bench=workbench())
 d = kingdom('tune', tileset('dirt', 'grass', 'water', 'stone', 11, ('red', 'bone')), tprops,
-  dict(somchai=person('gold', 'straw', 'red'), malee=person('red', 'long', 'bone'), elder=person('violet', 'beard', 'gold', 'bone'), krit=person('slate', 'beard', 'gold', 'autumn')), dict(slime=slime('lime'), boar=boar(), copper_node=orenode('autumn', 4)),
+  dict(copper_node=orenode('autumn', 4)),
   icons([bag('gold'), wheat, bag('red'), fruit('red'), gel('lime'), tusk, sword('slate'), armor('wood'), charm('gold'), potion('red'), sword('gold'), herb('gold'), bag('leaf'), sprout, ore('autumn'), ingot('autumn'), idcard('autumn')]),
   crops([('gold', 'ear'), ('red', 'round'), ('gold', 'sprout')]), dict(battle=backdrop('5b5138 b99a5e', '8d7a4d 6c6440 4b4d33 32372a', 'grass', 'ffb45a', 5, 'round', (92, 318))))
 m = Map(38, 26, 'หมู่บ้านทุ่งตะเกียง', dict(ambient='#918b6e', haze='#d9b26a', battleBg='battle.png', levelCap=30), 'tune'); m.hi[:] = True
@@ -89,7 +89,7 @@ dump(d+'/quests/quests.json', [
 # ================= ป่าหมอกสน =================
 mprops = dict(pine=pine(3), pine2=pine(14, 64, 116), lamp=lamp(), gate=gate('slate', 'teal'), pillar=pillar(False, 3), broken=pillar(True, 8), rock=rock('slate', 5), bush=bush('moss', 9), tent=tent(), crate=crate())
 d = kingdom('mira', tileset('stone', 'moss', 'water', 'slate', 31, ('violet', 'teal')), mprops,
-  dict(fern=person('teal', 'long', 'bone', 'red'), oran=person('slate', 'beard', 'teal', 'wood')), dict(wisp=wisp(), warden=warden()),
+  {},
   icons([bag('teal'), herb('violet'), ore('teal'), core, sword('teal'), armor('slate'), charm('teal'), potion('teal')]), crops([('violet', 'round')]),
   dict(battle=backdrop('26363a 7f9684', '6f877a 4f685f 364c47 243531', 'moss', 'ffb45a', 12, 'pine', (110, 300)), shrine=backdrop('17252a 4f7470', '456560 34504d 243a39 1a2a2a', 'slate', '62d8b8', 15, 'pine', (70, 330))))
 m = Map(36, 26, 'ป่าหมอกสน', dict(ambient='#71857c', haze='#a9c7b6', battleBg='battle.png', levelCap=12), 'mira'); m.hi[:] = True
@@ -135,4 +135,3 @@ dump(d+'/quests/quests.json', [
 
 # ---------------- ตัวผู้เล่น (ของ center) ----------------
 os.makedirs(f'{OUT}/../center/client/assets', exist_ok=True)
-for i, c in enumerate(('red', 'blue', 'leaf', 'violet')): person(c, 'hood', 'gold').save(f'{OUT}/../center/client/assets/hero{i}.png')

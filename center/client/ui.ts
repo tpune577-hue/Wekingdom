@@ -27,10 +27,10 @@ const accountRow = (login: string) => h('div', { class: 'account' }, h('span', {
 export function login(saved: { name: string; look: number } | null, account: string | null, go: (name: string, look: number) => void) {
   let look = saved?.look ?? 0;
   const name = h('input', { id: 'name', maxlength: 16, autocomplete: 'off', placeholder: 'เช่น ปูน', value: saved?.name ?? '' });
-  const looks = HEROES.map((u, i) => h('button', { type: 'button', class: 'look', 'aria-label': `ผ้าคลุมแบบที่ ${i + 1}`, 'aria-pressed': i === look, onclick: () => { look = i; looks.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j))); } }, h('span', { style: `background-image:url("${u}")` })));
+  const looks = HEROES.map((u, i) => h('button', { type: 'button', class: 'look', 'aria-label': `ตัวละครแบบที่ ${i + 1}`, 'aria-pressed': i === look, onclick: () => { look = i; looks.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j))); } }, h('span', { style: `background-image:url("${u}")` })));
   $('login').replaceChildren(h('form', { onsubmit: (e: Event) => { e.preventDefault(); const n = name.value.trim(); if (!n) return name.focus(); $('login').hidden = true; document.body.classList.add('playing'); go(n, look); } },
     h('h1', {}, 'แดนตะเกียง'), h('p', {}, 'หลายอาณาจักร ตัวละครเดียว เดินไปหาเพื่อนได้เลย'),
-    h('label', { for: 'name' }, 'ชื่อของคุณ'), name, h('div', { class: 'looks', role: 'group', 'aria-label': 'เลือกผ้าคลุม' }, ...looks), h('button', { class: 'primary' }, 'เข้าเกม'),
+    h('label', { for: 'name' }, 'ชื่อของคุณ'), name, h('div', { class: 'looks', role: 'group', 'aria-label': 'เลือกตัวละคร' }, ...looks), h('button', { class: 'primary' }, 'เข้าเกม'), h('a', { class: 'credit', href: '/library/credits.html' }, 'เครดิตภาพและเสียง'),
     ...(account ? [accountRow(account)] : [])));
   name.focus();
 }

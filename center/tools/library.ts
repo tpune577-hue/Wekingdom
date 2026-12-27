@@ -3,7 +3,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { deflateSync, inflateSync } from 'node:zlib';
-export type Asset = { id: string; name: string; file: string; icon?: string; map?: string; tiles?: string; w?: number; frames?: number };
+export type Asset = { id: string; name: string; file: string; icon?: string; map?: string; tiles?: string; w?: number; frames?: number; anim?: { idle: number; attack: number } };
 const LIB = resolve(import.meta.dirname, '../../library');
 /** ว่าง = ไม่มีโฟลเดอร์คลัง (เช่น คัดลอกมาเฉพาะ center) */
 export const catalog = (): Asset[] => { const p = join(LIB, 'catalog.json'); return existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : []; };
@@ -60,8 +60,9 @@ export function add(id: string, dir: string): string[] {
     o.push({ ...s, id: 2, type: 'portal', x: ex * 32, y: ey * 32, properties: [{ name: 'to', type: 'string', value: kingdom.start }] }); m.nextobjectid = 3;
     tiles(a.tiles!); put(Buffer.from(JSON.stringify(m)), `maps/${file}.tmj`); out.push(`มีทางออกกลับไป ${kingdom.start} แล้ว ให้วาง portal ในแผนที่เดิมโดยตั้ง to เป็น "${kingdom.id}:${file}" เพื่อเดินเข้ามา`);
   } else if (id.startsWith('tiles/')) { tiles(id); out.push(`เปิดใน Tiled ด้วย tilesets/${name}.tsj`); }
-  else { put(a.file, `images/${name}.png`); out.push(`ใส่ "sprite": "${name}.png", "frame": ${a.w} ให้มอนสเตอร์ใน monsters/*.json`); }
-  const credit = join(dir, 'CREDITS.md'), old = existsSync(credit) ? readFileSync(credit, 'utf8') : '# ที่มาของภาพ\n', line = `- \`${id}\` จาก OpenGameKit © 2026 Selim.py สัญญา MIT (https://github.com/selimagirel/OpenGameKit)\n`;
+  else if (id.startsWith('people/')) { put(a.file, `images/${name}.png`); out.push(`ใส่ "sprite": "${name}.png" ให้คนใน npcs/*.json`); }
+  else { put(a.file, `images/${name}.png`); out.push(`ใส่ "sprite": "${name}.png", "frame": ${a.w}${a.anim ? `, "anim": ${JSON.stringify(a.anim)}` : ''} ให้มอนสเตอร์ใน monsters/*.json`); }
+  const credit = join(dir, 'CREDITS.md'), old = existsSync(credit) ? readFileSync(credit, 'utf8') : '# ที่มาของภาพ\n', line = /^(people|monsters)\//.test(id) ? `- \`${id}\` จาก Liberated Pixel Cup และ OpenGameArt.org สัญญา CC-BY-SA 3.0 รายชื่อผู้วาด https://wekingdom.onrender.com/library/credits.html\n` : `- \`${id}\` จาก OpenGameKit © 2026 Selim.py สัญญา MIT (https://github.com/selimagirel/OpenGameKit)\n`;
   if (!old.includes(line)) { writeFileSync(credit, `${old.replace(/\n*$/, '\n')}${/^- `/m.test(old) ? '' : '\n'}${line}`); out.push('จดที่มาใน CREDITS.md แล้ว'); }
   return out;
 }

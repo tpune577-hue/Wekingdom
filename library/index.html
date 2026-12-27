@@ -14,11 +14,11 @@ b{line-height:1.3}code{font-size:12px;color:#c9c3a6;overflow-wrap:anywhere}#n{ma
 <header><h1>คลังกลาง แดนตะเกียง</h1><input id="q" type="search" placeholder="ค้นหา เช่น sword, slime, portal" aria-label="ค้นหา"><nav id="tabs" aria-label="หมวด"></nav><p id="n" role="status"></p></header>
 <main id="list"></main><footer>สร้างด้วย <a href="https://github.com/selimagirel/OpenGameKit">OpenGameKit</a> © 2026 Selim.py สัญญา MIT</footer>
 <script>
-const TABS = { '': 'ทั้งหมด', 'sfx/': 'เสียง', 'fx/attack/': 'ท่าโจมตี', 'fx/astral/': 'เวท', 'fx/ui/': 'เอฟเฟกต์หน้าจอ', 'weapons/': 'อาวุธ', 'animals/': 'สัตว์', 'tiles/': 'พื้น', 'maps/': 'แผนที่', 'ui/': 'ชิ้นส่วนหน้าจอ' };
+const TABS = { '': 'ทั้งหมด', 'sfx/': 'เสียง', 'fx/attack/': 'ท่าโจมตี', 'fx/astral/': 'เวท', 'fx/ui/': 'เอฟเฟกต์หน้าจอ', 'weapons/': 'อาวุธ', 'people/': 'ตัวละคร', 'monsters/': 'มอนสเตอร์', 'animals/': 'สัตว์', 'tiles/': 'พื้น', 'maps/': 'แผนที่', 'ui/': 'ชิ้นส่วนหน้าจอ' };
 const $ = (i) => document.getElementById(i), el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
 let all = [], tab = '', anim = []; const audio = new Audio(), still = matchMedia('(prefers-reduced-motion:reduce)');
 const seen = new IntersectionObserver((es) => { for (const e of es) { const a = e.target.anim; a.on = e.isIntersecting; if (a.on && !a.im) { a.im = new Image(); a.im.onload = () => draw(a, performance.now(), true); a.im.src = a.file; } } }, { rootMargin: '200px' });
-function draw(a, t, force) { if (!a.im?.complete || !a.im.naturalWidth) return; const f = still.matches ? a.frames >> 1 : Math.floor(t / a.ms) % a.frames; if (f === a.last && !force) return; a.last = f; const c = a.im.width / a.w, g = a.cv.getContext('2d'); g.clearRect(0, 0, a.w, a.h); g.drawImage(a.im, (f % c) * a.w, Math.floor(f / c) * a.h, a.w, a.h, 0, 0, a.w, a.h); }
+function draw(a, t, force) { if (!a.im?.complete || !a.im.naturalWidth) return; const f = still.matches ? (a.start ?? 0) + (a.frames >> 1) : (Math.floor(t / a.ms) % a.frames) + (a.start ?? 0); if (f === a.last && !force) return; a.last = f; const c = a.im.width / a.w, g = a.cv.getContext('2d'); g.clearRect(0, 0, a.w, a.h); g.drawImage(a.im, (f % c) * a.w, Math.floor(f / c) * a.h, a.w, a.h, 0, 0, a.w, a.h); }
 (function loop(t) { for (const a of anim) if (a.on) draw(a, t); requestAnimationFrame(loop); })(0);
 function card(e) {
   const c = el('article', { className: /^(maps|ui\/(screen|panel))\//.test(e.id) ? 'wide' : '' });

@@ -88,73 +88,6 @@ def icepillar(broken, seed): b = pillar(broken, seed); b.c = np.clip(b.c*np.arra
 def icetorch():
     b = lamp(); m = (b.x >= 11) & (b.x < 21) & (b.y >= 9) & (b.y < 22); b.put(m, tone('ice', np.clip(.99-abs(b.x-16)*.03, 0, .99))); return b
 
-# ---------- มอนสเตอร์ (หันซ้าย) ----------
-def wolf():
-    def fr(f):
-        b = Buf(64, 64); k = (0, 1, 0, -1)[f]
-        for x, s in ((18, k), (25, -k), (43, k), (49, -k)): b.rect(x+s, 44, 4, 15, 'frost', .4)
-        b.poly([(50, 36), (62, 24+k), (60, 34+k), (52, 42)], 'frost', .7); b.blob(37, 38, 18, 10, 'frost', bias=.12, amp=.2, rough=.14, seed=2); b.blob(22, 37, 11, 12, 'snow', bias=-.12, rough=.2, seed=4); b.blob(37, 45, 13, 4, 'snow', bias=-.14, rough=.2)
-        b.blob(15, 28+k, 9, 8, 'frost', bias=.16, rough=.06, seed=5); b.rect(3, 29+k, 10, 5, 'snow', lambda x, y: .75-y*.08); b.rect(2, 29+k, 3, 3, 'ink', .2, 0); b.rect(4, 34+k, 7, 2, 'bone', .95, 0)
-        b.poly([(12, 23+k), (15, 13+k), (19, 22+k)], 'frost', .7); b.poly([(18, 23+k), (23, 14+k), (24, 25+k)], 'frost', .5); b.rect(11, 26+k, 3, 2, 'ice', .99, 0); return b
-    return strip(64, fr)
-def bear():
-    def fr(f):
-        b = Buf(64, 64); k = (0, 1, 1, 0)[f]
-        for x in (15, 26, 42, 51): b.blob(x, 53, 6, 8, 'snow', bias=-.24, seed=x)
-        b.a[61:] = False; b.blob(38, 35, 23, 18+k, 'snow', bias=-.06, amp=.14, rough=.1, seed=2); b.blob(24, 28, 12, 12, 'snow', bias=0, rough=.1, seed=8); b.blob(14, 31+k, 11, 10, 'snow', bias=.02, rough=.06, seed=3)
-        for x in (10, 21): b.blob(x, 21+k, 3.5, 3.5, 'snow', bias=-.1, rough=0)
-        b.blob(6, 35+k, 5, 4, 'snow', bias=.06, rough=0); b.rect(1, 32+k, 4, 3, 'ink', .1, 0); b.rect(9, 28+k, 2, 3, 'ink', .05, 0); b.rect(4, 38+k, 7, 2, 'red', .5, 0); [b.rect(x, 59, 2, 3, 'ink', .4, 0) for x in (11, 15, 19, 38, 42)]; return b
-    return strip(64, fr)
-def elk():
-    def fr(f):
-        b = Buf(64, 64); k = (0, 1, 0, -1)[f]
-        for x, s in ((22, k), (28, -k), (45, k), (50, -k)): b.rect(x+s, 42, 3, 18, 'dirt', .35)
-        b.blob(37, 37, 17, 9, 'dirt', bias=.06, rough=.1, seed=2); b.blob(53, 34, 3, 4, 'snow', rough=0); b.poly([(20, 40), (29, 34), (20, 18+k), (13, 22+k)], 'dirt', .6); b.blob(21, 34, 6, 9, 'snow', bias=-.1, rough=.2, seed=3); b.blob(13, 22+k, 8, 5, 'dirt', bias=.12, rough=0); b.rect(4, 22+k, 4, 3, 'ink', .4, 0); b.rect(12, 20+k, 2, 2, 'ink', .05, 0); b.rect(20, 17+k, 6, 3, 'dirt', .5)
-        for x0, s in ((14, -1), (19, 1)):
-            for i in range(7): b.rect(x0+s*i*(1 if i < 4 else .4), 16+k-i*2, 2, 3, 'bone', .8, 0)
-            b.rect(x0+s*3-(3 if s < 0 else 0), 8+k, 5, 2, 'bone', .7, 0); b.rect(x0+s*4-(4 if s < 0 else 0), 3+k, 6, 2, 'bone', .9, 0)
-        return b
-    return strip(64, fr)
-def bat():
-    def fr(f):
-        b = Buf(64, 64); w = (-10, -2, 8, -2)[f]; y = 28+(0, -2, -4, -2)[f]
-        for s in (-1, 1): b.poly([(32, y-2), (32+s*13, y-9+w*.5), (32+s*29, y-3+w), (32+s*24, y+6+w*.7), (32+s*18, y+3+w*.5), (32+s*13, y+11+w*.3), (32+s*7, y+6), (32, y+10)], 'navy', lambda X, Y: .7-abs(X-32)*.013, .08)
-        b.blob(32, y+3, 8, 10, 'frost', bias=.05, rough=.15); [b.poly([(32+s*7-2, y-3), (32+s*8, y-12), (32+s*2, y-6)], 'frost', .6) for s in (-1, 1)]; [b.rect(x, y-1, 3, 3, 'ice', .99, 0) for x in (27, 33)]; [b.rect(x, y+6, 1, 4, 'bone', .95, 0) for x in (29, 33)]; return b
-    return strip(64, fr)
-def guard():
-    def fr(f):
-        b = Buf(64, 64); k = (0, 1, 1, 0)[f]
-        for x in (24, 34): b.rect(x, 44, 4, 15, 'bone', .55); b.rect(x-2, 57, 7, 4, 'slate', .4)
-        b.poly([(19, 26+k), (44, 26+k), (41, 47), (22, 47)], 'navy', lambda X, Y: .72-(X-19)*.013, .08); [b.rect(24, 31+k+i*4, 15, 2, 'bone', .75-i*.1, 0) for i in range(3)]; b.rect(21, 45, 21, 3, 'wood', .5, 0)
-        b.blob(20, 28+k, 6, 5, 'slate', bias=.1, rough=0); b.blob(43, 28+k, 6, 5, 'slate', rough=0); b.blob(31, 17+k, 9, 9, 'bone', rough=0, amp=.05); b.rect(26, 23+k, 9, 4, 'bone', .6, 0); [b.rect(x, 24+k, 1, 3, 'ink', .2, 0) for x in (28, 31, 34)]
-        b.poly([(21, 14+k), (24, 6+k), (38, 6+k), (42, 14+k)], 'slate', .75); b.rect(30, 3+k, 3, 6, 'ice', .8, 0)
-        for x in (25, 32): b.rect(x, 16+k, 5, 4, 'ink', .05, 0); b.rect(x+1, 17+k, 2, 2, 'ice', .99, 0)
-        b.poly([(13, 38+k), (10, 40+k), (3, 8+k), (6, 5+k), (9, 8+k)], 'slate', lambda X, Y: np.where(X < 8, .9, .65), 0); b.rect(8, 37+k, 11, 3, 'gold', .6, 0); b.rect(12, 34+k, 6, 5, 'bone', .7, 0); b.blob(47, 40+k, 8, 11, 'navy', bias=.1, rough=0); b.blob(47, 40+k, 3, 4, 'ice', bias=.2, rough=0); return b
-    return strip(64, fr)
-def wraith():
-    def fr(f):
-        b = Buf(64, 64); y = (0, -2, -3, -1)[f]
-        for i in range(7): b.blob(32+np.sin(i*.9+f*1.57)*i*.9, 32+y+i*4.4, 15-i*1.8, 7, 'ice', bias=-.14-i*.04, rough=.24, seed=i+f)
-        b.blob(32, 22+y, 13, 15, 'ice', bias=-.02, rough=.08); b.blob(30, 24+y, 8, 9, 'void', rough=0, amp=0); [b.rect(x, 22+y, 3, 4, 'snow', .99, 0) for x in (25, 32)]
-        for s in (-1, 1): b.poly([(32+s*10, 32+y), (32+s*24, 30+y*1.5), (32+s*27, 36+y*1.5), (32+s*13, 42+y)], 'ice', .5); [b.rect(32+s*25+j*2-2, 34+y*1.5, 1, 6, 'snow', .9, 0) for j in range(3)]
-        for x, h in ((22, 9), (28, 13), (35, 13), (41, 9)): b.poly([(x-3, 13+y), (x, 13+y-h), (x+3, 13+y)], 'ice', .95, 0)
-        return b
-    return strip(64, fr)
-def iceking():
-    def fr(f):
-        b = Buf(128, 128); k = (0, 1, 2, 1)[f]
-        b.poly([(38, 48+k), (90, 48+k), (112, 121), (18, 121)], 'navy', lambda X, Y: .72-(X-20)/92*.4-.14*(((X*2+Y) % 23) < 3), .1, 3); b.poly([(54, 56+k), (74, 56+k), (82, 121), (46, 121)], 'frost', lambda X, Y: .8-(X-46)*.01, .1); b.rect(40, 80+k, 48, 5, 'gold', .65, .1); b.blob(64, 83+k, 6, 6, 'ice', bias=.25, rough=0)
-        for s in (-1, 1):
-            b.blob(64+s*31, 55+k, 17, 13, 'frost', bias=.1-s*.06, rough=.06, seed=s+3)
-            for i, (dx, h) in enumerate(((22, 16), (31, 26), (41, 18))): b.poly([(64+s*dx-5, 50+k), (64+s*(dx+4), 50+k-h), (64+s*dx+5, 50+k)], 'ice', .9-i*.12, .04)
-        b.blob(27, 78+k, 10, 20, 'navy', bias=.1, seed=8); b.blob(101, 78+k, 10, 20, 'navy', bias=-.05, seed=9); b.blob(24, 94+k, 8, 7, 'slate', bias=.1, rough=0); b.blob(104, 94+k, 8, 7, 'slate', rough=0)
-        b.blob(64, 36+k, 16, 18, 'bone', rough=.03, amp=.06); b.poly([(52, 46+k), (76, 46+k), (71, 72+k), (64, 80+k), (57, 72+k)], 'snow', lambda X, Y: .9-(Y-46)*.012-.2*((X//3) % 2), .06)
-        for x in (52, 67): b.rect(x, 33+k, 9, 7, 'ink', .05, 0); b.rect(x+3, 35+k, 4, 4, 'ice', .99, 0)
-        b.rect(46, 20+k, 36, 7, 'gold', lambda x, y: .85-y*.06)
-        for x, h in ((49, 11), (56, 15), (64, 20), (72, 15), (79, 11)): b.poly([(x-4, 21+k), (x, 21+k-h), (x+4, 21+k)], 'ice', lambda X, Y: np.where(X < x, .98, .7), 0)
-        b.poly([(20, 92+k), (26, 90+k), (17, 14+k), (10, 4+k), (7, 16+k)], 'ice', lambda X, Y: np.where(X < 13+(Y-4)*.1, .97, .62), .05); b.rect(10, 88+k, 26, 5, 'gold', .7, .05); b.rect(21, 93+k, 5, 14, 'wood', .5); return b
-    return strip(128, fr)
-
 # ---------- ไอคอน ----------
 cabbage = lambda b: b.blob(16, 18, 11, 10, 'leaf', bias=.12, rough=.12).blob(16, 17, 7, 7, 'lime', bias=.12, rough=.1).blob(16, 16, 3, 3, 'snow', bias=.1, rough=0)
 meat = lambda b: b.poly([(20, 18), (27, 25), (25, 28), (17, 21)], 'bone', .85).blob(13, 14, 10, 9, 'red', bias=.12, rough=.06).blob(11, 12, 4, 3, 'red', bias=.35, rough=0)
@@ -206,8 +139,7 @@ SOLID.update(castle=(9, 3), academy=(6, 3), barracks=(4, 2), lodge=(4, 2), snowp
 wprops = dict(castle=castle(), academy=academy(), barracks=barracks(), lodge=lodge(4), snowpine=snowpine(3), snowpine2=snowpine(14, 68, 118), crystal=crystal(2), dummy=dummy(), rack=rack(), cookpot=cookpot(), shelf=bookshelf(), desk=desk(), circle=circle(), throne=throne(), bars=bars(), bones=bonepile(),
   ipillar=icepillar(False, 3), ibroken=icepillar(True, 8), icelamp=icetorch(), lamp=lamp(), gate=gate('frost', 'ice'), snowrock=snowcap(rock('frost', 5), 12, 2), snowbush=snowcap(bush('pine', 9), 11, 3), crate=snowcap(crate(), 5, 1), barrel=snowcap(barrel(), 5, 2), fence=snowcap(fence(), 4, 3), furnace=snowcap(furnace(), 5, 4), bench=workbench())
 d = kingdom('wintertime', tileset('trail', 'snow', 'ice', 'frost', 51, ('ice', 'red')), wprops,
-  dict(sila=person('red', 'beard', 'slate', 'slate'), oon=person('autumn', 'long', 'bone', 'red'), heman=person('wood', 'beard', 'gold', 'autumn'), hima=person('ice', 'beard', 'gold', 'snow'), prim=person('navy', 'long', 'ice', 'violet'), win=person('violet', 'long', 'gold', 'bone'), kong=person('navy', 'plain', 'gold', 'slate'), guardsman=person('navy', 'plain', 'red', 'slate')),
-  dict(ice_slime=slime('ice'), elk=elk(), wolf=wolf(), bear=bear(), bat=bat(), guard=guard(), wraith=wraith(), king=iceking(), frost_node=orenode('ice', 6), shard_node=crystal(7, 40, 48)),
+  dict(frost_node=orenode('ice', 6), shard_node=crystal(7, 40, 48)),
   icons([bag('leaf'), cabbage, meat, pelt, tusk, antler, shard, bone, steel, roast, stew, ore('ice'), sword('frost'), sword('ice'), armor('frost'), armor('snow'), charm('bone'), crown, heart, sword('snow')]), crops([('lime', 'round')]),
   dict(indoor=indoor().img(), snowfield=backdrop('24344c a8bccb', '8ea6b8 6d8799 4c6678 2c4152', 'snow', 'ffb45a', 21, 'pine', (92, 318)), crypt=hallbg('frost', 'frost', '6cc4e6', 5, (120, 280)), hall=hallbg('navy', 'ice', '8fdcf4', 9, (110, 290))))
 E_ = {}
@@ -295,20 +227,20 @@ dump(d+'/items/items.json', [
   I('roast', 'เนื้อย่าง', 9, 20, 3, 'potion', heal=75), I('stew', 'สตูว์ผักกาดหิมะ', 10, 40, 6, 'potion', heal=130), I('frost_ore', 'แร่เหมันต์', 11, 16, 3, 'material'),
   I('hunter_blade', 'มีดพรานเหนือ', 12, 90, 4, 'gear', slot='weapon', stats=dict(atk=11, spd=1)), I('frost_sword', 'ดาบเหมันต์', 13, 180, 8, 'gear', slot='weapon', stats=dict(atk=17, spd=2)),
   I('wolf_coat', 'เสื้อหนังหมาป่า', 14, 95, 4, 'gear', slot='armor', stats={'def': 7, 'hp': 30}), I('bear_plate', 'เกราะหมีหิมะ', 15, 160, 7, 'gear', slot='armor', stats={'def': 11, 'hp': 40}),
-  I('fang_charm', 'เครื่องรางนักล่า', 16, 110, 5, 'gear', slot='charm', stats={'hp': 35, 'def': 2, 'spd': 3}), I('king_crown', 'มงกุฎราชันเหมันต์', 17, 260, 12, 'gear', slot='charm', stats={'hp': 70, 'atk': 7, 'def': 4, 'spd': 2}),
-  I('king_heart', 'หัวใจน้ำแข็ง', 18, 180, 10, 'material', description='ยังเต้นอยู่ช้า ๆ เอาไปให้ช่างเหมตีเป็นดาบได้'), I('king_blade', 'ดาบราชันเหมันต์', 19, 265, 12, 'gear', slot='weapon', stats=dict(atk=23, spd=3))])
+  I('fang_charm', 'เครื่องรางนักล่า', 16, 110, 5, 'gear', slot='charm', stats={'hp': 35, 'def': 2, 'spd': 3}), I('king_crown', 'มงกุฎราชันเงาเหมันต์', 17, 260, 12, 'gear', slot='charm', stats={'hp': 70, 'atk': 7, 'def': 4, 'spd': 2}),
+  I('king_heart', 'หัวใจน้ำแข็ง', 18, 180, 10, 'material', description='ยังเต้นอยู่ช้า ๆ เอาไปให้ช่างเหมตีเป็นดาบได้'), I('king_blade', 'ดาบราชันเงาเหมันต์', 19, 265, 12, 'gear', slot='weapon', stats=dict(atk=23, spd=3))])
 rec = lambda id, name, station, out, **inp: dict(id=W_(id), name=name, station=station, inputs={W_(k): v for k, v in inp.items()}, output=W_(out), count=1)
 dump(d+'/recipes/recipes.json', [
   rec('cook_roast', 'ย่างเนื้อ', 'kitchen', 'roast', meat=2), rec('cook_stew', 'ต้มสตูว์', 'kitchen', 'stew', meat=2, cabbage=1),
   rec('make_blade', 'ตีมีดพรานเหนือ', 'forge', 'hunter_blade', pelt=2, ice_shard=4), rec('make_coat', 'เย็บเสื้อหนังหมาป่า', 'forge', 'wolf_coat', pelt=5), rec('make_charm', 'ร้อยเครื่องรางนักล่า', 'forge', 'fang_charm', antler=2, claw=2),
-  rec('make_plate', 'ทำเกราะหมีหิมะ', 'forge', 'bear_plate', claw=3, pelt=3, frost_ore=2), rec('make_sword', 'ตีดาบเหมันต์', 'forge', 'frost_sword', frost_ore=5, old_steel=3, bone=2), rec('make_king', 'ตีดาบราชันเหมันต์', 'forge', 'king_blade', king_heart=1, old_steel=4)])
+  rec('make_plate', 'ทำเกราะหมีหิมะ', 'forge', 'bear_plate', claw=3, pelt=3, frost_ore=2), rec('make_sword', 'ตีดาบเหมันต์', 'forge', 'frost_sword', frost_ore=5, old_steel=3, bone=2), rec('make_king', 'ตีดาบราชันเงาเหมันต์', 'forge', 'king_blade', king_heart=1, old_steel=4)])
 M = lambda id, name, level, hp, atk, df, spd, exp, gold, drops, frame=64, **k: dict(id=W_(id), name=name, level=level, hp=hp, atk=atk, **{'def': df}, spd=spd, exp=exp, gold=gold, sprite=id+'.png', frame=frame, drops=[dict(item=W_(i), chance=c) for i, c in drops], **k)
 dump(d+'/monsters/monsters.json', [
   M('ice_slime', 'สไลม์น้ำแข็ง', 3, 48, 12, 3, 8, 28, 18, [('ice_shard', .7)], sound='sfx/creatures/slime-bounce'), M('elk', 'กวางหิมะ', 4, 62, 14, 4, 15, 36, 14, [('meat', 1), ('antler', .5)], sound='sfx/combat/quick-jab'),
   M('wolf', 'หมาป่าเหมันต์', 5, 62, 16, 5, 17, 45, 28, [('pelt', .65), ('meat', .5)], sound='sfx/combat/spin-attack'), M('bear', 'หมีหิมะ', 7, 165, 34, 10, 10, 70, 60, [('claw', .9), ('meat', 1), ('pelt', .4)], sound='sfx/combat/ground-slam', phases=[dict(below=.4, action='rage', text='หมีหิมะลุกขึ้นยืนสองขา มันโกรธแล้ว!')]),
   M('bat', 'ค้างคาวถ้ำแข็ง', 6, 68, 19, 4, 22, 54, 34, [('ice_shard', .5)], sound='sfx/creatures/bat-squeak'), M('guard', 'ทหารยามไร้วิญญาณ', 8, 104, 31, 12, 12, 76, 58, [('bone', .8), ('old_steel', .45)], sound='sfx/combat/iron-parry'),
   M('wraith', 'ภูตเยือกแข็ง', 9, 116, 40, 8, 18, 88, 70, [('ice_shard', .9), ('old_steel', .3)], sound='sfx/magic/ice-lance', fx='fx/astral/ghostwing'),
-  M('king', 'ราชันเหมันต์', 13, 760, 84, 22, 16, 640, 600, [('king_heart', 1), ('king_crown', .4)], frame=128, boss=True, sound='sfx/magic/ice-lance', fx='fx/astral/glacial-spire', phases=[dict(below=.7, action='summon', monster=W_('guard'), text='ราชันเหมันต์ปลุกทหารเก่าขึ้นมา!'), dict(below=.35, action='rage', text='บัลลังก์แตกร้าว ราชันเหมันต์เดือดดาล!')])])
+  M('king', 'ราชันเงาเหมันต์', 13, 760, 84, 22, 16, 640, 600, [('king_heart', 1), ('king_crown', .4)], frame=128, boss=True, sound='sfx/magic/ice-lance', fx='fx/astral/glacial-spire', phases=[dict(below=.7, action='summon', monster=W_('guard'), text='ราชันเงาเหมันต์ปลุกทหารเก่าขึ้นมา!'), dict(below=.35, action='rage', text='บัลลังก์แตกร้าว ราชันเงาเหมันต์เดือดดาล!')])])
 N = lambda id, name, sprite, lines, **k: dict(id=W_(id), name=name, sprite=sprite+'.png', lines=lines, **k)
 dump(d+'/npcs/npcs.json', [
   N('sila', 'ผู้กองศิลา', 'sila', ['กองทหารเหนือไม่รอเสบียงจากใต้ อยากกินก็ออกไปล่า', 'หมาป่ามาเป็นฝูง ถ้ามีเวทน้ำแข็งจะเอาอยู่ง่ายขึ้นเยอะ']), N('oon', 'ป้าอุ่น', 'oon', ['ดินปลูกได้มีแค่สามแปลง เนื้อย่างเลยเป็นข้าวของที่นี่', 'หม้อไฟนั่นใช้ได้ทุกคนนะ'], shop=[W_('cabbage_seed'), W_('roast')]),
@@ -326,4 +258,3 @@ dump(d+'/quests/quests.json', [
   Q('ice_exam', '2. สอบเวทเยือกแข็ง', 'ผ่านแล้วจะได้เรียนสกิลเยือกแข็ง', 'hima', [S_('kill', monster='ice_slime', count=5), S_('kill', monster='bear', count=1), S_('talk', npc='hima', text='สอบผ่าน จำไว้ ใช้แล้วสกิลอื่นพักสามรอบ เลือกจังหวะให้ดี')], dict(exp=180, gold=100, skill='frost'), requires=W_('ice_class')),
   Q('dungeon', 'เสียงเดินยามใต้ปราสาท', 'ลงไปใต้ปราสาท แล้วปลดปล่อยทหารยามที่ตายไปแล้ว', 'win', [S_('visit', map='dungeon'), S_('kill', monster='guard', count=6), S_('talk', npc='win', text='เงียบลงแล้วจริง ๆ แต่ยังมีอีกคนที่ไม่ยอมหลับ')], dict(exp=180, gold=250, items=[W_('stew'), W_('stew')]), requires=W_('patrol')),
   Q('king', 'ราชาที่ไม่ยอมหลับ', 'ราชาองค์แรกของเมืองยังนั่งบนบัลลังก์น้ำแข็ง ชวนเพื่อนไปส่งท่าน', 'win', [S_('visit', map='throne'), S_('kill', monster='king', count=1), S_('talk', npc='win', text='หลับให้สบายเถิดท่านปู่ทวด... เมืองนี้เป็นหนี้พวกเจ้า')], dict(exp=180, gold=300, items=[W_('stew'), W_('stew'), W_('old_steel')]), requires=W_('dungeon'))])
-open(d+'/CREDITS.md', 'w').write('# ที่มาของภาพ\n\nภาพทั้งหมดวาดด้วยสคริปต์ `art/winter.py` ของโปรเจกต์นี้ ส่วนเสียงและเอฟเฟกต์มาจากคลังกลาง `library/`\n')

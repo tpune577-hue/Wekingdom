@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import type { BattleMark, PlayerView, ServerMsg } from '../core/hub.ts';
 import * as R from '../core/rules.ts';
 import type { GameMap, MapObject, Point } from '../core/types.ts';
-import { loadKingdomArt } from './assets.ts';
+import { ROW, loadKingdomArt } from './assets.ts';
 import { LightLayer, type Lamp } from './light.ts';
 import { Snow } from './snow.ts';
 import { sound } from './sound.ts';
@@ -17,7 +17,7 @@ class Walker {
   sprite: Phaser.GameObjects.Sprite; shadow: Phaser.GameObjects.Ellipse; tile: Point; path: Point[] = []; t = 0; dir = 0; walked = 0; view: PlayerView; say?: { text: string; until: number };
   constructor(sc: Phaser.Scene, v: PlayerView) {
     this.view = v; this.tile = { x: v.x, y: v.y }; const c = center(v);
-    this.shadow = sc.add.ellipse(c.x, c.y, 20, 7, 0x0f110e, 0.55); this.sprite = sc.add.sprite(c.x, c.y, `hero${v.look}`, 0).setOrigin(0.5, 1); this.sync();
+    this.shadow = sc.add.ellipse(c.x, c.y, 20, 7, 0x0f110e, 0.55); this.sprite = sc.add.sprite(c.x, c.y, `hero${v.look}`, 18).setOrigin(0.5, 62 / 64); this.sync();
   }
   onStep?: () => void;
   get moving() { return this.path.length > 0; }
@@ -33,7 +33,7 @@ class Walker {
   }
   sync() {
     const a = center(this.tile), b = center(this.next), x = Math.round(a.x + (b.x - a.x) * this.t), y = Math.round(a.y + (b.y - a.y) * this.t);
-    this.sprite.setPosition(x, y).setDepth(1000 + y).setFrame(this.dir * 4 + (this.moving ? Math.floor(this.walked * 2.2) % 4 : 0)); this.shadow.setPosition(x, y - 2).setDepth(999 + y - 1);
+    this.sprite.setPosition(x, y).setDepth(1000 + y).setFrame(this.moving ? ROW[this.dir] * 9 + 1 + (Math.floor(this.walked * 4) % 8) : 36 + ROW[this.dir] * 2 + (Math.floor(performance.now() / 700) % 2)); this.shadow.setPosition(x, y - 2).setDepth(999 + y - 1);
   }
   jump(p: Point) { this.tile = { x: p.x, y: p.y }; this.path = []; this.t = 0; this.sync(); }
   /** เดินเส้นใหม่จาก from; ถ้าภาพล้าหลังไม่มากให้เดินตามไป ไม่วาร์ป */
@@ -72,8 +72,9 @@ export class World extends Phaser.Scene {
     for (const o of m.objects) {
       const c = center(o);
       if (o.type === 'prop') { const im = this.add.image(o.x, o.y, `${kid}/${o.props.image}`).setOrigin(0, 1).setFlipX(!!o.props.flip); im.setDepth(1000 + o.y - 6); }
-      else if (o.type === 'npc') { const n = S.content.npcs.get(o.name)!; this.add.ellipse(c.x, c.y - 2, 20, 7, 0x0f110e, 0.55).setDepth(998 + c.y); this.add.sprite(c.x, c.y, `${kid}/images/${n.sprite}`, 0).setOrigin(0.5, 1).setDepth(1000 + c.y); }
-      else if (o.type === 'monster') { const d = S.content.monsters.get(o.name)!, key = `${o.name.split(':')[0]}/images/${d.sprite}`; this.idle(key); const s = this.add.sprite(c.x, c.y + 3, key, 0).setOrigin(0.5, 1).setDepth(1000 + c.y).play({ key, startFrame: o.id % 4 }).setVisible(!msg.gone.includes(o.id)); this.mons.set(o.id, s); }
+      else if (o.type === 'npc') { const n = S.content.npcs.get(o.name)!; this.add.ellipse(c.x, c.y - 2, 20, 7, 0x0f110e, 0.55).setDepth(998 + c.y); const key = `${kid}/images/${n.sprite}`, lpc = this.textures.getFrame(key, 0).height === 64, s = this.add.sprite(c.x, c.y, key, lpc ? 18 : 0).setOrigin(0.5, lpc ? 62 / 64 : 1).setDepth(1000 + c.y);
+        if (lpc && this.textures.get(key).has('41')) { const k = `${key}:idle`; if (!this.anims.exists(k)) this.anims.create({ key: k, frames: this.anims.generateFrameNumbers(key, { frames: [40, 41] }), frameRate: 1.4, repeat: -1 }); s.play({ key: k, startFrame: o.id % 2 }); } }
+      else if (o.type === 'monster') { const d = S.content.monsters.get(o.name)!, key = `${o.name.split(':')[0]}/images/${d.sprite}`; this.idle(key, d.anim?.idle); const s = this.add.sprite(c.x, c.y + 3, key, 0).setOrigin(0.5, 1).setScale(d.boss && d.frame < 128 ? 2 : 1).setDepth(1000 + c.y).play({ key, startFrame: o.id % (d.anim?.idle ?? 1) }).setVisible(!msg.gone.includes(o.id)); this.mons.set(o.id, s); }
       else if (o.type === 'light') this.lamps.push({ x: c.x, y: c.y - 14, color: String(o.props.color ?? '#ffb45a'), radius: Math.min(12, Number(o.props.radius ?? 4)), flicker: !!o.props.flicker, seed: o.id * 3 });
       else if (o.type === 'plot') this.plots.set(o.id, this.add.image(c.x, c.y - 14, '__DEFAULT').setDepth(1000 + c.y - 8).setVisible(false));
       else if (o.type === 'gather') { const it = S.content.items.get(String(o.props.item))!; const im = o.props.image ? this.add.image(c.x, c.y + 6, `${kid}/images/${o.props.image}`).setOrigin(0.5, 1).setData('node', true) : this.add.image(c.x, c.y - 10, `${it.id.split(':')[0]}/images/items.png`, it.icon); this.herbs.set(o.id, im.setDepth(1000 + c.y)); }
@@ -95,7 +96,7 @@ export class World extends Phaser.Scene {
     const cam = this.cameras.main, w = m.w * T, hh = m.h * T, mx = Math.max(0, (this.scale.width - w) / 2), my = Math.max(0, (this.scale.height - hh) / 2);
     cam.setBounds(-mx, -my, Math.max(w, this.scale.width), Math.max(hh, this.scale.height)).setRoundPixels(true); cam.centerOn(this.me.sprite.x, this.me.sprite.y); this.ready = true;
   }
-  idle(key: string) { if (!this.anims.exists(key)) this.anims.create({ key, frames: this.anims.generateFrameNumbers(key, {}), frameRate: 5, repeat: -1 }); }
+  idle(key: string, n?: number) { if (!this.anims.exists(key)) this.anims.create({ key, frames: this.anims.generateFrameNumbers(key, n ? { start: 0, end: n - 1 } : {}), frameRate: 5, repeat: -1 }); }
   addPlayer(p: PlayerView) {
     if (!this.map || p.id === S.id) return; this.others.get(p.id)?.destroy();
     const w = new Walker(this, p); if (p.to) w.path = R.findPath(this.map, p, p.to) ?? []; this.others.set(p.id, w);

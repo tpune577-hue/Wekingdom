@@ -78,7 +78,7 @@
   },
   {
     "id": "wintertime:make_king",
-    "name": "ตีดาบราชันเหมันต์",
+    "name": "ตีดาบราชันเงาเหมันต์",
     "station": "forge",
     "inputs": {
       "wintertime:king_heart": 1,

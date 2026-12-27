@@ -17,8 +17,10 @@
         "chance": 0.8
       }
     ],
-    "sound": "sfx/creatures/slime-bounce",
-    "fx": "fx/attack/ground-pound"
+    "anim": {
+      "idle": 4,
+      "attack": 4
+    }
   },
   {
     "id": "tune:boar",
@@ -45,7 +47,9 @@
         "text": "หมูป่าตะกุยดิน มันโกรธแล้ว!"
       }
     ],
-    "sound": "sfx/combat/ground-slam",
-    "fx": "fx/attack/dash"
+    "anim": {
+      "idle": 6,
+      "attack": 6
+    }
   }
 ]

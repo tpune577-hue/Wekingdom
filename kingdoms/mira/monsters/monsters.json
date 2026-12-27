@@ -17,8 +17,10 @@
         "chance": 0.4
       }
     ],
-    "sound": "sfx/magic/hex",
-    "fx": "fx/astral/soul-lantern"
+    "anim": {
+      "idle": 3,
+      "attack": 3
+    }
   },
   {
     "id": "mira:warden",
@@ -32,7 +34,7 @@
     "exp": 380,
     "gold": 300,
     "sprite": "warden.png",
-    "frame": 128,
+    "frame": 96,
     "drops": [
       {
         "item": "mira:warden_core",
@@ -56,7 +58,9 @@
         "text": "แก่นหินลุกโชน ผู้พิทักษ์คลุ้มคลั่ง!"
       }
     ],
-    "sound": "sfx/creatures/boss-roar",
-    "fx": "fx/astral/ghostwing"
+    "anim": {
+      "idle": 6,
+      "attack": 7
+    }
   }
 ]
