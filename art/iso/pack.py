@@ -6,9 +6,11 @@ from scipy import ndimage as ndi
 import plan
 from walkmap import shine
 from stamp import stamp
+from warm import warm
 KID, MAP = os.environ['ISO_MAP'].split('/'); WORK = os.environ['ISO_WORK']; LIVE, RUN = os.path.join(WORK, 'live'), os.path.join(WORK, 'run')
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')); OUT = os.path.join(ROOT, 'kingdoms', KID, 'iso', MAP)
 shutil.rmtree(OUT, ignore_errors=True); shutil.copytree(LIVE, OUT)
+if hasattr(plan, 'THEME'): warm(OUT, plan)
 W, H, CX, CY = plan.W, plan.H, plan.CX, plan.CY; X0, Y0 = getattr(plan, 'ORG', (0, 0)); d = np.asarray(Image.open(os.path.join(OUT, 'depth.png')))
 z = np.load(os.path.join(RUN, 't_base_%s.npz' % plan.MOODS[0])); floor = (np.nan_to_num(z['Normal_Z']) > .8) & (np.abs(np.nan_to_num(z['Position_Z'], nan=99)) < 1.3)      # พื้นที่คนยืนได้โดยประมาณ
 info, raw = shine(OUT, plan.MOODS, W, H, floor, os.path.join(RUN, 't_base_%s.npz' % plan.MOODS[0]), dict(LUM={'night': (.8, 1.35)}))
