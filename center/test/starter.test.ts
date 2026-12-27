@@ -6,7 +6,7 @@ import { Content } from '../core/types.ts';
 import * as R from '../core/rules.ts';
 import { loadKingdom } from '../tools/load.ts';
 const K = resolve(import.meta.dirname, '../../kingdoms'), content = new Content(['tune', 'mira'].map((k) => loadKingdom(`${K}/${k}`, k).bundle!));
-const DAY = 86_400_000;
+const GROW = 5 * 60_000;
 
 test('ด่านเริ่มเกม 5 ขั้น ทำครบแล้วประตูจึงเปิด', () => {
   let t = 1_800_000_000_000; const log: ServerMsg[] = [], hub = new Hub(content, { now: () => t, rng: () => 0.5 }), c = hub.connect((m) => log.push(structuredClone(m))), token = 'token-starter-00000000';
@@ -29,9 +29,9 @@ test('ด่านเริ่มเกม 5 ขั้น ทำครบแล�
   take('tune:krit', 'mine_copper'); for (let i = 0; i < 6; i++) c.message({ t: 'use', id: at('tune:mine', 'gather', i).id });
   assert.equal(me.bag['tune:copper_ore'], 6); c.message({ t: 'use', id: at('tune:mine', 'gather', 0).id }); assert.equal(me.bag['tune:copper_ore'], 6, 'จุดเดิมต้องรอ');
   talk('tune:krit'); c.message({ t: 'accept', quest: 'tune:smelt_copper' }); craft('furnace', 'tune:smelt_copper'); craft('furnace', 'tune:smelt_copper'); craft('furnace', 'tune:smelt_copper'); assert.equal(me.bag['tune:copper_bar'], 2, 'แร่ 6 ได้ 2 แท่ง ไม่เกินนั้น'); talk('tune:krit');
-  // รอครบวัน
-  t = planted + DAY - 60_000; at('tune:town', 'plot'); c.message({ t: 'use', id: plot.id }); assert.equal(me.bag['tune:bean_sprout'], undefined, 'ยังไม่ครบวัน เก็บไม่ได้');
-  t = planted + DAY + 1000; at('tune:town', 'plot'); c.message({ t: 'use', id: plot.id }); assert.equal(me.bag['tune:bean_sprout'], 2); talk('tune:somchai');
+  // รอถั่วโตครบ 5 นาที
+  t = planted + GROW - 60_000; at('tune:town', 'plot'); c.message({ t: 'use', id: plot.id }); assert.equal(me.bag['tune:bean_sprout'], undefined, 'ยังไม่ครบเวลา เก็บไม่ได้');
+  t = planted + GROW + 1000; at('tune:town', 'plot'); c.message({ t: 'use', id: plot.id }); assert.equal(me.bag['tune:bean_sprout'], 2); talk('tune:somchai');
   // 5 บัตร
   take('tune:elder', 'copper_card'); craft('workbench', 'tune:make_card'); assert.equal(me.bag['tune:copper_card'], 1); talk('tune:elder');
   at('tune:town', 'tune:malee'); c.message({ t: 'sell', npc: 'tune:malee', item: 'tune:copper_card' }); assert.equal(me.bag['tune:copper_card'], 1, 'บัตรขายทิ้งไม่ได้');

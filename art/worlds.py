@@ -64,7 +64,7 @@ dump(d+'/items/items.json', [
   I('tune:iron_sword', 'ดาบเหล็กชาวไร่', 6, 45, 1, 'gear', slot='weapon', stats=dict(atk=7)), I('tune:leather', 'เกราะหนังหมูป่า', 7, 60, 2, 'gear', slot='armor', stats={'def': 5, 'hp': 20}),
   I('tune:lantern_charm', 'จี้ตะเกียง', 8, 40, 1, 'gear', slot='charm', stats=dict(hp=25, spd=1), description='ของที่ระลึกจากผู้เฒ่า'), I('tune:potion', 'ยาเบอร์รี', 9, 15, 1, 'potion', heal=55),
   I('tune:fire_sword', 'ดาบเปลวตะวัน', 10, 120, 5, 'gear', slot='weapon', stats=dict(atk=13, spd=1)), I('tune:sun_herb', 'ดอกตะวันฉาย', 11, 12, 1, 'material'),
-  I('tune:bean_seed', 'ถั่วเขียว', 12, 5, 1, 'seed', grows='tune:bean_sprout', minutes=1440, cropRow=2), I('tune:bean_sprout', 'ถั่วงอก', 13, 14, 1, 'material'),
+  I('tune:bean_seed', 'ถั่วเขียว', 12, 5, 1, 'seed', grows='tune:bean_sprout', minutes=5, cropRow=2), I('tune:bean_sprout', 'ถั่วงอก', 13, 14, 1, 'material'),
   I('tune:copper_ore', 'แร่ทองแดง', 14, 6, 1, 'material', description='ถลุงที่เตาหลอมได้'), I('tune:copper_bar', 'แท่งทองแดง', 15, 24, 1, 'material'),
   I('tune:copper_card', 'บัตรประจำตัวทองแดง', 16, 0, 1, 'material', description='ใช้ผ่านประตูไปอาณาจักรอื่น')])
 dump(d+'/recipes/recipes.json', [
@@ -79,7 +79,7 @@ dump(d+'/npcs/npcs.json', [
   dict(id='tune:elder', name='ผู้เฒ่าแสง', sprite='elder.png', lines=['ประตูหินพาไปได้ทุกอาณาจักร แต่ต้องมีบัตรประจำตัวทองแดงก่อน', 'ช่วยงานลุงสมชายกับช่างกริชให้ครบ แล้วกลับมาหาข้า']),
   dict(id='tune:krit', name='ช่างกริช', sprite='krit.png', lines=['แร่ 3 ก้อนถลุงได้ 1 แท่ง เตาอยู่ข้างหลังนี่เอง'])])
 dump(d+'/quests/quests.json', [
-  dict(id='tune:sprout', name='1. เพาะถั่วงอก', description='ซื้อถั่วเขียวจากมะลิ ปลูกลงแปลง แล้วกลับมาเก็บเมื่อครบ 1 วัน', giver='tune:somchai', steps=[dict(type='collect', item='tune:bean_seed', count=1), dict(type='harvest', item='tune:bean_sprout', count=2), dict(type='talk', npc='tune:somchai', text='งอกอวบเชียว มือปลูกผักของแท้')], rewards=dict(exp=60, gold=40, items=['tune:berry_seed'])),
+  dict(id='tune:sprout', name='1. เพาะถั่วงอก', description='ซื้อถั่วเขียวจากมะลิ ปลูกลงแปลง รอ 5 นาทีแล้วเก็บเกี่ยว', giver='tune:somchai', steps=[dict(type='collect', item='tune:bean_seed', count=1), dict(type='harvest', item='tune:bean_sprout', count=2), dict(type='talk', npc='tune:somchai', text='งอกอวบเชียว มือปลูกผักของแท้')], rewards=dict(exp=60, gold=40, items=['tune:berry_seed'])),
   dict(id='tune:slime_hunt', name='2. ล่าสไลม์ 10 ตัว', description='สไลม์เต็มทุ่งตะวันออก ชวนเพื่อนไปช่วยกันได้ นับให้ทุกคนในตี้', giver='tune:somchai', steps=[dict(type='kill', monster='tune:slime', count=10), dict(type='talk', npc='tune:somchai', text='ทุ่งโล่งขึ้นเยอะ ขอบใจมาก')], rewards=dict(exp=100, gold=80, items=['tune:potion', 'tune:potion'])),
   dict(id='tune:mine_copper', name='3. ขุดแร่ทองแดง', description='เหมืองเก่าอยู่ใต้หมู่บ้าน ขุดมาให้ครบ 6 ก้อน', giver='tune:krit', steps=[dict(type='collect', item='tune:copper_ore', count=6), dict(type='talk', npc='tune:krit', text='แร่ดีทั้งนั้น เก็บไว้ถลุงเองได้เลย')], rewards=dict(exp=50, gold=30)),
   dict(id='tune:smelt_copper', name='4. ถลุงแท่งทองแดง', description='เอาแร่ใส่เตาหลอมข้างโต๊ะช่าง', giver='tune:krit', requires='tune:mine_copper', steps=[dict(type='craft', item='tune:copper_bar', count=2), dict(type='talk', npc='tune:krit', text='เนื้อแน่นดี เอาแท่งนี้ไปทำบัตรได้ ลองถามผู้เฒ่าแสงดู')], rewards=dict(exp=60, gold=30)),

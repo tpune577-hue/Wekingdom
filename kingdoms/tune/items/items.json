@@ -130,7 +130,7 @@
     "level": 1,
     "kind": "seed",
     "grows": "tune:bean_sprout",
-    "minutes": 1440,
+    "minutes": 5,
     "cropRow": 2
   },
   {
