@@ -17,13 +17,19 @@ const icon = (it: Item, size = 32) => { const [kid] = it.id.split(':'); return h
 const statText = (s: Item['stats']) => Object.entries(s ?? {}).map(([k, v]) => `${k.toUpperCase()} +${v}`).join('  ');
 
 // ---- หน้าเข้าเกม ----
-export function login(saved: { name: string; look: number } | null, go: (name: string, look: number) => void) {
+export type Account = { required: boolean; login: string | null; char: { name: string; look: number } | null };
+export function signIn(problem: string | null) {
+  const why = problem === 'denied' ? 'บัญชีนี้ยังไม่อยู่ในรายชื่อผู้เล่น ให้เจ้าของเกมเพิ่มชื่อให้ก่อน' : problem ? 'ล็อกอินไม่สำเร็จ ลองอีกครั้ง' : '';
+  $('login').replaceChildren(h('div', { class: 'card' }, h('h1', {}, 'แดนตะเกียง'), h('p', {}, 'หลายอาณาจักร ตัวละครเดียว เดินไปหาเพื่อนได้เลย'), ...(why ? [h('p', { class: 'why', role: 'alert' }, why)] : []), h('a', { class: 'primary', href: '/auth/login' }, 'เข้าเกมด้วย GitHub')));
+}
+export function login(saved: { name: string; look: number } | null, account: string | null, go: (name: string, look: number) => void) {
   let look = saved?.look ?? 0;
   const name = h('input', { id: 'name', maxlength: 16, autocomplete: 'off', placeholder: 'เช่น ปูน', value: saved?.name ?? '' });
   const looks = HEROES.map((u, i) => h('button', { type: 'button', class: 'look', 'aria-label': `ผ้าคลุมแบบที่ ${i + 1}`, 'aria-pressed': i === look, onclick: () => { look = i; looks.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j))); } }, h('span', { style: `background-image:url("${u}")` })));
   $('login').replaceChildren(h('form', { onsubmit: (e: Event) => { e.preventDefault(); const n = name.value.trim(); if (!n) return name.focus(); $('login').hidden = true; document.body.classList.add('playing'); go(n, look); } },
     h('h1', {}, 'แดนตะเกียง'), h('p', {}, 'หลายอาณาจักร ตัวละครเดียว เดินไปหาเพื่อนได้เลย'),
-    h('label', { for: 'name' }, 'ชื่อของคุณ'), name, h('div', { class: 'looks', role: 'group', 'aria-label': 'เลือกผ้าคลุม' }, ...looks), h('button', { class: 'primary' }, 'เข้าเกม')));
+    h('label', { for: 'name' }, 'ชื่อของคุณ'), name, h('div', { class: 'looks', role: 'group', 'aria-label': 'เลือกผ้าคลุม' }, ...looks), h('button', { class: 'primary' }, 'เข้าเกม'),
+    ...(account ? [h('div', { class: 'account' }, h('span', {}, `GitHub: ${account}`), h('button', { type: 'button', onclick: () => fetch('/auth/logout', { method: 'POST' }).then(() => location.assign('/')) }, 'ออกจากระบบ'))] : [])));
   name.focus();
 }
 

@@ -46,6 +46,9 @@ type Opts = { now?: () => number; rng?: () => number; timeScale?: number; save?:
 
 const add = (bag: Record<string, number>, id: string, n: number) => { const v = (bag[id] ?? 0) + n; if (v > 0) bag[id] = v; else delete bag[id]; };
 
+/** ตัดอักขระควบคุมและ emoji ที่ขาดครึ่ง ซึ่งฐานข้อมูลไม่รับและจะทำให้เซฟของทุกคนล้มไปด้วย */
+const cleanName = (v: unknown) => [...String(v ?? '').replace(/\p{C}/gu, '').trim()].slice(0, 16).join('');
+
 export class Hub {
   content: Content; save: Save; timeScale: number;
   live = new Map<string, Live>(); rooms = new Map<string, Room>();
@@ -74,7 +77,7 @@ export class Hub {
   }
 
   private enter(m: Extract<ClientMsg, { t: 'hello' }>, send: Live['send']): string | null {
-    const token = String(m.token), name = String(m.name ?? '').trim().slice(0, 16);
+    const token = String(m.token), name = cleanName(m.name);
     if (!/^[\w-]{16,64}$/.test(token) || !name) { send({ t: 'error', text: 'ต้องตั้งชื่อก่อนเข้าเกม', fatal: true }); return null; }
     let c = this.save.chars[token];
     if (!c) {

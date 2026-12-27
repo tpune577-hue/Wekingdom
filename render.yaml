@@ -1,0 +1,27 @@
+# Render Blueprint: เปิดเกมบนแผนฟรี ดูขั้นตอนใน DEPLOY.md
+services:
+  - type: web
+    name: wekingdom
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: cd center && npm ci --include=dev && npm run build && npm run sync
+    startCommand: node center/server/index.ts
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: 22.24.0
+      - key: SYNC_MINUTES # ดึงอาณาจักรของเพื่อนทุกกี่นาที
+        value: "5"
+      - key: SESSION_SECRET # Render สุ่มให้
+        generateValue: true
+      # ค่าด้านล่างใส่เองในหน้า Render ห้ามเขียนลงไฟล์นี้
+      - key: DATABASE_URL
+        sync: false
+      - key: GITHUB_CLIENT_ID
+        sync: false
+      - key: GITHUB_CLIENT_SECRET
+        sync: false
+      - key: ALLOWED_GITHUB
+        sync: false

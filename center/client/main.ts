@@ -33,7 +33,11 @@ export async function boot(connect: Connect = connectWs, embedded?: Parameters<t
     else if (e.key === 'Escape') ui.closePanel(); else if (e.key === 'Enter' && document.activeElement === document.body) { e.preventDefault(); document.getElementById('say')!.focus(); }
   });
   addEventListener('keyup', (e) => { if (KEYS[e.code]) world.key(KEYS[e.code], false); }); addEventListener('blur', () => { world.held = []; });
-  ui.login(saved, (name, look) => {
+  Object.assign(window, { __realm: { S, world, fight } }); // สำหรับชุดทดสอบ
+  // เล่นในเครื่องไม่ต้องล็อกอิน ส่วนเซิร์ฟเวอร์จริงบังคับ และเป็นผู้กำหนดเองว่าเราคือตัวละครไหน
+  const me: ui.Account | null = embedded ? null : await fetch('/auth/me').then((r) => r.json());
+  if (me?.required && !me.login) return ui.signIn(new URLSearchParams(location.search).get('login'));
+  ui.login(me?.char ?? saved ?? (me?.login ? { name: me.login.slice(0, 16), look: 0 } : null), me?.login ?? null, (name, look) => {
     const id = { token: saved?.token ?? Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join(''), name, look }; store.set(key, JSON.stringify(id));
     S.net = connect(on, (up) => ui.offline(!up), (): ClientMsg => ({ t: 'hello', ...id }));
   });
@@ -65,7 +69,6 @@ export async function boot(connect: Connect = connectWs, embedded?: Parameters<t
       case 'battle-end': ended = entering.then(() => fight.done()).then((ok) => { if (ok) { toWorld(); ui.result(m); } }); break;
     }
   }
-  Object.assign(window, { __realm: { S, world, fight } }); // สำหรับชุดทดสอบ
 }
 declare const DEMO: boolean;
 if (!DEMO) boot().catch((e) => { document.getElementById('login')!.textContent = `เปิดเกมไม่ได้: ${e.message}`; });
