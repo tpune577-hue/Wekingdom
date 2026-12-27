@@ -117,7 +117,9 @@ export function loadKingdom(dir: string, expectId?: string): Loaded {
     num(at, m, 'exp', 0, R.maxExp(m)); num(at, m, 'gold', 0, R.maxGold(m));
     sheet(at, m.sprite, m.frame, m.frame);
     if (m.anim) { const im = images.get(`images/${m.sprite}`), n = im ? (im.w / m.frame) * (im.h / m.frame) : 0; num(at, m.anim, 'idle', 1, 60); num(at, m.anim, 'attack', 0, 60); if (im && m.anim.idle + m.anim.attack > n) err(at, `anim รวม ${m.anim.idle + m.anim.attack} เฟรม แต่ภาพมี ${n} เฟรม`); }
-    for (const [k, pre] of [['sound', 'sfx/'], ['fx', 'fx/']] as const) if (m[k] !== undefined && (typeof m[k] !== 'string' || !m[k].startsWith(pre) || (lib.size && !lib.has(m[k])))) err(at, `${k} "${m[k]}" ไม่มีในคลัง ดู ID ที่ขึ้นต้นด้วย ${pre} ด้วย npm run library`);
+    const moves = m.moves === undefined ? [] : Array.isArray(m.moves) && m.moves.length <= 6 && m.moves.every((v) => v && typeof v === 'object') ? m.moves : (err(at, 'moves ต้องเป็นรายการท่า ไม่เกิน 6 ท่า'), []);
+    for (const v of moves) { if (typeof v.name !== 'string' || !v.name.trim() || v.name.length > 30) err(at, 'ท่าใน moves ต้องมี name ไม่เกิน 30 ตัวอักษร'); if (v.rage !== undefined && typeof v.rage !== 'boolean') err(at, 'rage ใน moves ต้องเป็น true หรือ false'); }
+    for (const x of [m, ...moves]) for (const [k, pre] of [['sound', 'sfx/'], ['fx', 'fx/']] as const) if (x[k] !== undefined && (typeof x[k] !== 'string' || !x[k].startsWith(pre) || (lib.size && !lib.has(x[k])))) err(at, `${k} "${x[k]}" ไม่มีในคลัง ดู ID ที่ขึ้นต้นด้วย ${pre} ด้วย npm run library`);
     for (const d of m.drops ?? []) num(at, d, 'chance', 0, 1, false);
     for (const p of m.phases ?? []) {
       num(at, p, 'below', 0, 1, false);

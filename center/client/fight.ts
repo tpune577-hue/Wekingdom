@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import type { Battle, BattleEvent, Fighter } from '../core/battle.ts';
-import { effect, preload, sound, stand } from './sound.ts';
+import { effect, preload, sound, stand, strike } from './sound.ts';
 import { Snow } from './snow.ts';
 import { S } from './state.ts';
 import * as ui from './ui.ts';
@@ -30,7 +30,7 @@ export class Fight extends Phaser.Scene {
     if (this.textures.exists(key)) this.add.image(W / 2, H * 0.5, key).setScale(Math.max(1, Math.ceil(Math.max(W / 800, (H * 0.8) / 450)))).setOrigin(0.5, 0.56);
     this.snow = m.props.weather === 'snow' ? new Snow(this, 60) : null;
     this.layout(); for (const f of b.fighters) if (f.frozen && f.hp > 0) this.freeze(f.id, true);
-    preload(this, [ICE, SHATTER, ...Object.values(ACT).flatMap((a) => [a.fx, a.self]), ...this.shown.map((f) => f.monster && S.content.monsters.get(f.monster)?.fx || undefined)]);
+    preload(this, [ICE, SHATTER, ...Object.values(ACT).flatMap((a) => [a.fx, a.self]), ...this.shown.map((f) => f.monster && S.content.monsters.get(f.monster)?.fx || undefined), ...this.shown.flatMap((f) => (f.monster && S.content.monsters.get(f.monster)?.moves?.map((v) => v.fx)) || [])]);
   }
   /** ภาพโจมตีขยายเท่าตัวละคร ส่วนวงเวทใหญ่อยู่แล้ว */
   fx(id: string, s: Phaser.GameObjects.Sprite) { effect(this, id, s.x, s.y - Math.min(s.displayHeight, 128) / 2, { scale: id.startsWith('fx/attack/') ? 2 : 1, flip: this.act.foe }); }
@@ -95,9 +95,12 @@ export class Fight extends Phaser.Scene {
   }
   async show(e: BattleEvent) {
     const at = (id: string) => { const s = this.sprites.get(id); return s ? { s, x: s.x * this.zoom, y: (s.y - (this.shown.find((f) => f.id === id)?.side === 'party' ? 66 : this.top(s) * 0.62)) * this.zoom } : null; };
-    if (e.t === 'act') { const a = at(e.who); if (!a) return; const who = this.shown.find((f) => f.id === e.who)!, hit = e.label === 'โจมตี' || e.label === 'ฟันหนัก'; if (who.side === 'foe' || hit) this.pose(who, 'attack'); else if (e.label !== 'ป้องกัน') this.pose(who, 'cast'); const foe = this.shown.find((f) => f.id === e.who)?.side === 'foe', x = a.s.x, mon = foe ? S.content.monsters.get(this.shown.find((f) => f.id === e.who)?.monster ?? '') : undefined, my = ACT[e.label];
-      this.act = { foe, fx: foe ? mon?.fx ?? '' : my?.fx ?? '' }; sound(foe ? mon?.sound ?? 'sfx/combat/quick-jab' : my?.sound ?? 'sfx/combat/quick-jab', 0.8); if (my?.self && !foe) this.fx(my.self, a.s); if (e.label !== 'โจมตี') ui.floater(a.x, a.y - 40, e.label, 'word'); if (e.label === 'โจมตี' || e.label === 'ฟันหนัก') { this.tweens.add({ targets: a.s, x: x + (foe ? -34 : 34), duration: 110, yoyo: true, hold: 60, onComplete: () => a.s.setX(x) }); await wait(foe ? 190 : 230); } else await wait(380); }
-    else if (e.t === 'hit') { const a = at(e.target); this.hp.set(e.target, e.hp); if (!a) return; ui.floater(a.x, a.y, `${e.amount}${e.blocked ? ' กัน' : ''}`, this.shown.find((f) => f.id === e.target)?.side === 'party' ? 'hurt' : ''); if (this.act.fx) this.fx(this.act.fx, a.s); sound(this.act.foe ? 'sfx/player/player-hit' : 'sfx/combat/ground-slam', 0.6); a.s.setTint(0xffc27a); setTimeout(() => { if (!a.s.active) return; if (this.ice.has(e.target)) a.s.setTint(0x9fd4ee); else a.s.clearTint(); }, 130); this.cameras.main.shake(90, 0.003); await wait(430); }
+    if (e.t === 'act') { const a = at(e.who); if (!a) return; const who = this.shown.find((f) => f.id === e.who)!, hit = e.label === 'โจมตี' || e.label === 'ฟันหนัก'; if (who.side === 'foe' || hit) this.pose(who, 'attack'); else if (e.label !== 'ป้องกัน') this.pose(who, 'cast'); const foe = this.shown.find((f) => f.id === e.who)?.side === 'foe', x = a.s.x, mon = foe ? S.content.monsters.get(this.shown.find((f) => f.id === e.who)?.monster ?? '') : undefined, my = ACT[e.label], move = mon?.moves?.find((v) => v.name === e.label);
+      this.act = { foe, fx: foe ? move?.fx ?? mon?.fx ?? '' : my?.fx ?? '' }; sound(foe ? move?.sound ?? mon?.sound ?? 'sfx/combat/quick-jab' : my?.sound ?? 'sfx/combat/quick-jab', 0.8); if (my?.self && !foe) this.fx(my.self, a.s); if (e.label !== 'โจมตี') ui.floater(a.x, a.y - 40, e.label, 'word'); if (e.label === 'โจมตี' || e.label === 'ฟันหนัก') { this.tweens.add({ targets: a.s, x: x + (foe ? -34 : 34), duration: 110, yoyo: true, hold: 60, onComplete: () => a.s.setX(x) }); await wait(foe ? 190 : 230); } else await wait(380); }
+    else if (e.t === 'hit') {
+      const a = at(e.target), by = this.sprites.get(e.who), up = (s: Phaser.GameObjects.Sprite, k: number) => this.top(s) * k, lead = a && by && this.act.fx ? strike(this, this.act.fx, { x: by.x, y: by.y, up: up(by, 0.8) }, { x: a.s.x, y: a.s.y, up: up(a.s, 0.5) }) : null;
+      if (lead !== null) await wait(lead); this.hp.set(e.target, e.hp); if (!a?.s.active) return; ui.floater(a.x, a.y, `${e.amount}${e.blocked ? ' กัน' : ''}`, this.shown.find((f) => f.id === e.target)?.side === 'party' ? 'hurt' : ''); if (this.act.fx && lead === null) this.fx(this.act.fx, a.s); sound(this.act.foe ? 'sfx/player/player-hit' : 'sfx/combat/ground-slam', 0.6); a.s.setTint(0xffc27a); setTimeout(() => { if (!a.s.active) return; if (this.ice.has(e.target)) a.s.setTint(0x9fd4ee); else a.s.clearTint(); }, 130); this.cameras.main.shake(90, 0.003); await wait(430);
+    }
     else if (e.t === 'heal') { const a = at(e.target); this.hp.set(e.target, e.hp); if (a) { ui.floater(a.x, a.y, `+${e.amount}`, 'heal'); if (this.act.fx) this.fx(this.act.fx, a.s); } await wait(430); }
     else if (e.t === 'freeze') { const a = at(e.target); if (!a) return; if (e.resisted) ui.floater(a.x, a.y - 30, 'ต้านน้ำแข็ง', 'word'); else { await wait(120); this.freeze(e.target, true); ui.floater(a.x, a.y - 30, 'แช่แข็ง', 'word'); } await wait(180); }
     else if (e.t === 'thaw') { const a = at(e.who); if (!a) return; const age = this.time.now - (this.ice.get(e.who)?.getData('at') ?? -1e9); if (age < 900) await wait(900 - age); ui.floater(a.x, a.y + 14, 'ขยับไม่ได้', 'word'); this.shatter(e.who); await wait(320); sound('sfx/destruction/prism-break', 0.7); this.freeze(e.who, false); await wait(160); }

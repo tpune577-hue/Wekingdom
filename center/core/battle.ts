@@ -99,7 +99,8 @@ export function resolveRound(
           b.fighters.push(add); ev.push({ t: 'summon', fighter: structuredClone(add) });
         }
       }
-      ev.push({ t: 'act', who: f.id, label: 'โจมตี' });
+      const moves = monsters.get(f.monster!)?.moves?.filter((v) => !v.rage || f.rage) ?? [];
+      ev.push({ t: 'act', who: f.id, label: moves.length ? moves[b.round % moves.length].name : 'โจมตี' });
       hit(f, pick(party(b).filter(standing)), 1);
     } else {
       const c = cmd(f);

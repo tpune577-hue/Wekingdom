@@ -59,3 +59,15 @@ test('เล่น Wintertime จบทุกเควสต์ ทำของ�
   me.gear.weapon = W('king_blade'); kill('king', 1); portal('dungeon'); portal('town'); use(W('win')); done('king'); assert.equal(me.done.length, 8);
   at('worldgate'); say({ t: 'gate', to: 'tune' }); assert.equal(me.map, 'tune:town');
 });
+test('บอสสลับท่าตามรอบ ท่าเดือดดาลใช้ได้หลังโกรธ และแรงเท่าเดิม', () => {
+  const king = loadKingdom(resolve(import.meta.dirname, '../../kingdoms/wintertime'), 'wintertime').bundle!.monsters.find((m) => m.id === 'wintertime:king')!, run = (m: typeof king, rage: boolean) => {
+    const foe = makeFoe(m, 'foe1', 1), b: Battle = { id: 'x', map: '', round: 1, deadline: 0, ready: [], fighters: [foe, makeHero('h', 'h', 20, '0', { hp: 9999, atk: 1, def: 1, spd: 1 })] }; foe.rage = rage; if (rage) foe.phasesDone = 2;
+    return [1, 2, 3].flatMap(() => resolveRound(b, new Map(), new Map([[m.id, m]]), () => 0, () => 0.5)).filter((e) => (e.t === 'act' || e.t === 'hit') && e.who === 'foe1');
+  };
+  const labels = (rage: boolean) => new Set(run(king, rage).flatMap((e) => (e.t === 'act' ? [e.label] : []))), dmg = (m: typeof king) => run(m, true).flatMap((e) => (e.t === 'hit' ? [e.amount] : []));
+  assert.deepEqual([...labels(false)].sort(), ['ลมหายใจเหมันต์', 'แท่งน้ำแข็งถล่ม'].sort()); assert.equal(labels(true).size, 3); assert.deepEqual(dmg(king), dmg({ ...king, moves: undefined }));
+});
+test('ตัวตรวจไม่รับท่ามอนสเตอร์ที่ผิดรูปแบบ', () => {
+  const d = join(mkdtempSync(join(tmpdir(), 'winter-')), 'k'); cpSync(`${K}/wintertime`, d, { recursive: true }); const f = join(d, 'monsters/monsters.json'), j = JSON.parse(readFileSync(f, 'utf8')), err = (moves: unknown) => { j[0].moves = moves; writeFileSync(f, JSON.stringify(j)); return loadKingdom(d, 'wintertime').errors.join('\n'); };
+  assert.equal(err([{ name: 'พ่น', fx: 'fx/ice/frost-breath' }]), ''); assert.match(err([{ name: 'พ่น', fx: 'fx/ice/nope' }]), /ไม่มีในคลัง/); assert.match(err([{ name: '' }]), /ต้องมี name/); assert.match(err([{ name: 'ก', rage: 1 }]), /rage/); for (const bad of ['x', {}, [null], null]) assert.match(err(bad), /moves/);
+});

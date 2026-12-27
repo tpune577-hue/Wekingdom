@@ -237,6 +237,24 @@
         "text": "บัลลังก์แตกร้าว ราชันเงาเหมันต์เดือดดาล!"
       }
     ],
+    "moves": [
+      {
+        "name": "ลมหายใจเหมันต์",
+        "fx": "fx/ice/frost-breath",
+        "sound": "sfx/magic/ice-lance"
+      },
+      {
+        "name": "แท่งน้ำแข็งถล่ม",
+        "fx": "fx/ice/icicle-fall",
+        "sound": "sfx/magic/ice-lance"
+      },
+      {
+        "name": "พายุหิมะบัลลังก์",
+        "fx": "fx/ice/blizzard",
+        "sound": "sfx/creatures/boss-roar",
+        "rage": true
+      }
+    ],
     "anim": {
       "idle": 8,
       "attack": 0
