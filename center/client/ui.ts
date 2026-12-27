@@ -4,6 +4,7 @@ import type { QuestView, ServerMsg } from '../core/hub.ts';
 import * as R from '../core/rules.ts';
 import type { Item, MapObject } from '../core/types.ts';
 import { HEROES, imageUrl } from './assets.ts';
+import { graduated, openGraduation } from './graduate.ts';
 import { S, itemName } from './state.ts';
 
 type Kid = Node | string | null | undefined | false;
@@ -22,6 +23,7 @@ export function signIn(problem: string | null) {
   const why = problem === 'denied' ? 'บัญชีนี้ยังไม่อยู่ในรายชื่อผู้เล่น ให้เจ้าของเกมเพิ่มชื่อให้ก่อน' : problem ? 'ล็อกอินไม่สำเร็จ ลองอีกครั้ง' : '';
   $('login').replaceChildren(h('div', { class: 'card' }, h('h1', {}, 'แดนตะเกียง'), h('p', {}, 'หลายอาณาจักร ตัวละครเดียว เดินไปหาเพื่อนได้เลย'), ...(why ? [h('p', { class: 'why', role: 'alert' }, why)] : []), h('a', { class: 'primary', href: '/auth/login' }, 'เข้าเกมด้วย GitHub')));
 }
+const accountRow = (login: string) => h('div', { class: 'account' }, h('span', {}, `GitHub: ${login}`), h('button', { type: 'button', onclick: () => fetch('/auth/logout', { method: 'POST' }).then(() => location.assign('/')) }, 'ออกจากระบบ'));
 export function login(saved: { name: string; look: number } | null, account: string | null, go: (name: string, look: number) => void) {
   let look = saved?.look ?? 0;
   const name = h('input', { id: 'name', maxlength: 16, autocomplete: 'off', placeholder: 'เช่น ปูน', value: saved?.name ?? '' });
@@ -29,7 +31,7 @@ export function login(saved: { name: string; look: number } | null, account: str
   $('login').replaceChildren(h('form', { onsubmit: (e: Event) => { e.preventDefault(); const n = name.value.trim(); if (!n) return name.focus(); $('login').hidden = true; document.body.classList.add('playing'); go(n, look); } },
     h('h1', {}, 'แดนตะเกียง'), h('p', {}, 'หลายอาณาจักร ตัวละครเดียว เดินไปหาเพื่อนได้เลย'),
     h('label', { for: 'name' }, 'ชื่อของคุณ'), name, h('div', { class: 'looks', role: 'group', 'aria-label': 'เลือกผ้าคลุม' }, ...looks), h('button', { class: 'primary' }, 'เข้าเกม'),
-    ...(account ? [h('div', { class: 'account' }, h('span', {}, `GitHub: ${account}`), h('button', { type: 'button', onclick: () => fetch('/auth/logout', { method: 'POST' }).then(() => location.assign('/')) }, 'ออกจากระบบ'))] : [])));
+    ...(account ? [accountRow(account)] : [])));
   name.focus();
 }
 
@@ -73,7 +75,7 @@ export function openBag() {
   const slots = (['weapon', 'armor', 'charm'] as const).map((k) => { const it = c.gear[k] && S.content.items.get(c.gear[k]!); const nm = { weapon: 'อาวุธ', armor: 'เกราะ', charm: 'เครื่องประดับ' }[k]; return it ? row(it, null, describe(it), h('button', { onclick: () => equip(it) }, 'ถอด')) : h('li', { class: 'item empty' }, h('span', { class: 'icon' }), h('div', {}, h('span', {}, `${nm}: ว่าง`))); });
   const items = bagItems();
   panel('bag', 'กระเป๋า', h('p', { class: 'stats' }, `HP ${s.hp}   ATK ${s.atk}   DEF ${s.def}   SPD ${s.spd}`), h('ul', {}, ...slots), h('h3', {}, 'ของ'),
-    items.length ? h('ul', {}, ...items.map(([it, n]) => row(it, n, describe(it), it.kind === 'gear' && h('button', { disabled: c.level < it.level, onclick: () => equip(it) }, 'ใส่')))) : h('p', {}, 'ยังไม่มีอะไร ลองคุยกับชาวบ้านดู'));
+    items.length ? h('ul', {}, ...items.map(([it, n]) => row(it, n, describe(it), it.kind === 'gear' && h('button', { disabled: c.level < it.level, onclick: () => equip(it) }, 'ใส่')))) : h('p', {}, 'ยังไม่มีอะไร ลองคุยกับชาวบ้านดู'), S.account && accountRow(S.account));
 }
 export const toggleBag = () => (panelKind === 'bag' ? closePanel() : openBag());
 export function openSeeds(use: (seed: string) => void) {
@@ -96,7 +98,8 @@ export function openStation(o: MapObject) {
 export function openGate() {
   const here = S.me!.map.split(':')[0], pass = S.content.bundles.find((b) => b.kingdom.id === here)?.kingdom.pass, locked = !!pass && !S.me!.bag[pass];
   panel('gate', 'ประตูข้ามอาณาจักร', pass && row(S.content.items.get(pass)!, null, locked ? 'ยังไม่มี ทำเควสต์ในหมู่บ้านให้ครบก่อน' : `ผู้ถือบัตร: ${S.me!.name}`), h('ul', {}, ...S.content.bundles.map(({ kingdom: k }) => h('li', { class: 'item realm', style: `--k:${/^#[0-9a-f]{6}$/i.test(k.color ?? '') ? k.color : '#888'}` }, h('div', {}, h('b', {}, k.name), h('span', {}, k.description), h('span', {}, `สร้างโดย ${k.author}`)),
-    k.id === here ? h('span', { class: 'here' }, 'อยู่ที่นี่') : h('button', { class: 'primary', disabled: locked, onclick: () => { closePanel(); S.net.send({ t: 'gate', to: k.id }); } }, 'เดินทาง')))));
+    k.id === here ? h('span', { class: 'here' }, 'อยู่ที่นี่') : h('button', { class: 'primary', disabled: locked, onclick: () => { closePanel(); S.net.send({ t: 'gate', to: k.id }); } }, 'เดินทาง')))),
+    graduated() && h('button', { onclick: () => { closePanel(); openGraduation(); } }, 'สร้างอาณาจักรของฉัน'));
 }
 export const openSign = (text: string) => panel('sign', 'ป้าย', h('p', {}, text));
 export function openTalk(m: Extract<ServerMsg, { t: 'talk' }>) {

@@ -24,7 +24,7 @@ const read = (p: string) => JSON.parse(readFileSync(p, 'utf8'));
 const load = () => new Content(read(join(ROOT, 'content/index.json')).kingdoms.map((k: { id: string }) => read(join(ROOT, 'content', k.id, 'bundle.json'))));
 
 // ---- เกมและการเซฟ ----
-let hub: Hub | null = null, healthy = false, stopping = false;
+let hub: Hub | null = null, savedAt = 0, healthy = false, stopping = false;
 const conns = new Map<WebSocket, () => void>(); // จอที่ต่ออยู่ → ปิดตัวละครของจอนั้น
 const wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 /** หยุดเกม (ทุกคนถูกบันทึกตำแหน่ง) แล้วคืนเซฟสุดท้าย จอจะต่อใหม่เอง */
@@ -42,7 +42,7 @@ async function run() {
     while (hub && !stopping) {
       await wait(2000); if (stopping || !hub) break;
       try {
-        const r = await store.flush(hub.save); if (r === 'ok' || stopping) continue;
+        const r = await store.flush(hub.save); savedAt = Date.now(); if (r === 'ok' || stopping) continue;
         const last = halt(); ask = false; // ตัวใหม่มาแทนแล้ว จะกลับมาถือเองก็ต่อเมื่อตัวใหม่เงียบไป
         if (r === 'lost') { console.error('สิทธิ์เขียนเซฟหลุดไปที่เซิร์ฟเวอร์ตัวอื่น'); break; }
         for (let i = 0; i < 5; i++) try { await store.flush(last, true); console.log('ส่งต่อเกมให้เซิร์ฟเวอร์ตัวใหม่แล้ว'); break; } catch (e) { console.error('ส่งต่อไม่สำเร็จ จะลองใหม่:', (e as Error).message); await wait(1000); }
@@ -70,7 +70,7 @@ function file(p: string): Cached {
 const http = createServer(async (req, res) => {
   try {
     const url = new URL(req.url ?? '/', 'http://x'), path = decodeURIComponent(url.pathname);
-    if (path === '/healthz') { res.writeHead(healthy ? 200 : 503).end(healthy ? 'ok' : 'starting'); return; }
+    if (path === '/healthz') { res.writeHead(healthy ? 200 : 503, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify({ ok: healthy, playable: !!hub, characters: hub ? Object.keys(hub.save.chars).length : null, online: conns.size, savedSecondsAgo: savedAt ? Math.round((Date.now() - savedAt) / 1000) : null })); return; }
     if (path === '/auth/me') {
       const u = auth?.user(req), c = u && hub?.save.chars[Auth.token(u)];
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify({ required: !!auth, login: u?.login ?? null, char: c ? { name: c.name, look: c.look } : null })); return;

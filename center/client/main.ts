@@ -3,6 +3,7 @@ import './style.css';
 import type { ClientMsg, ServerMsg } from '../core/hub.ts';
 import { loadContent, loadHeroes } from './assets.ts';
 import { Fight } from './fight.ts';
+import { checkGraduation, dialogOpen } from './graduate.ts';
 import { connectWs, type Connect } from './net.ts';
 import { S } from './state.ts';
 import * as ui from './ui.ts';
@@ -27,7 +28,7 @@ export async function boot(connect: Connect = connectWs, embedded?: Parameters<t
   const KEYS: Record<string, string> = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right' };
   addEventListener('keydown', (e) => {
     if (e.target instanceof HTMLInputElement) { if (e.key === 'Escape') e.target.blur(); return; }
-    if (!document.body.classList.contains('playing') || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!document.body.classList.contains('playing') || dialogOpen() || e.ctrlKey || e.metaKey || e.altKey) return;
     if (KEYS[e.code]) { e.preventDefault(); if (!e.repeat) world.key(KEYS[e.code], true); }
     else if (e.code === 'KeyE') { e.preventDefault(); if (!e.repeat) world.interact(); } else if (e.code === 'KeyI' && !S.battle) ui.toggleBag();
     else if (e.key === 'Escape') ui.closePanel(); else if (e.key === 'Enter' && document.activeElement === document.body) { e.preventDefault(); document.getElementById('say')!.focus(); }
@@ -37,6 +38,7 @@ export async function boot(connect: Connect = connectWs, embedded?: Parameters<t
   // เล่นในเครื่องไม่ต้องล็อกอิน ส่วนเซิร์ฟเวอร์จริงบังคับ และเป็นผู้กำหนดเองว่าเราคือตัวละครไหน
   const me: ui.Account | null = embedded ? null : await fetch('/auth/me').then((r) => r.json());
   if (me?.required && !me.login) return ui.signIn(new URLSearchParams(location.search).get('login'));
+  S.account = me?.login ?? null;
   ui.login(me?.char ?? saved ?? (me?.login ? { name: me.login.slice(0, 16), look: 0 } : null), me?.login ?? null, (name, look) => {
     const id = { token: saved?.token ?? Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join(''), name, look }; store.set(key, JSON.stringify(id));
     S.net = connect(on, (up) => ui.offline(!up), (): ClientMsg => ({ t: 'hello', ...id }));
@@ -50,7 +52,7 @@ export async function boot(connect: Connect = connectWs, embedded?: Parameters<t
       case 'error': ui.toast(m.text); break;
       case 'welcome': S.id = m.id; S.timeScale = m.timeScale; S.skew = m.now - Date.now(); if (S.battle) { fight.run++; fight.shown = []; S.battle = null; ui.hideBattle(); toWorld(); } break;
       case 'map': S.skew = m.now - Date.now(); entering = ended.then(() => world.enter(m)); break;
-      case 'me': S.me = m.me; S.stats = m.stats; S.quests = m.quests; ui.hud(); ui.refreshPanel(); if (S.battle && !fight.busy) ui.battleUi(S.battle, false); break;
+      case 'me': S.me = m.me; S.stats = m.stats; S.quests = m.quests; ui.hud(); ui.refreshPanel(); checkGraduation(); if (S.battle && !fight.busy) ui.battleUi(S.battle, false); break;
       case 'join': if (world.ready) world.addPlayer(m.p); else world.msg?.players.push(m.p); break;
       case 'leave': world.drop(m.id); break;
       case 'walk': if (world.ready) world.onWalk(m); break;

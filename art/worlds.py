@@ -55,7 +55,7 @@ border(m, ['rock', 'rock', 'oak2'], 3, lambda x, y: y < 3 and 9 < x < 15)
 m.o('spawn', 'north', 12, 2); m.o('portal', '', 12, 0, to='tune:town', spawn='south')
 for x, y in ((5, 6), (9, 11), (13, 7), (16, 12), (20, 8), (18, 15), (6, 12), (22, 10)): m.o('gather', '', x, y, item='tune:copper_ore', minutes=5, verb='ขุด', image='copper_node.png'); m.o('light', '', x, y, color='#d98a4a', radius=1.6)
 m.save(d+'/maps/mine.tmj')
-dump(d+'/kingdom.json', dict(id='tune', name='ทุ่งตะเกียง', description='หมู่บ้านชาวไร่ที่จุดตะเกียงรอคนกลับบ้าน', author='เจ้าของอาณาจักร', core=1, start='tune:town', color='#d9923b', **{'pass': 'tune:copper_card'}))
+dump(d+'/kingdom.json', dict(graduation='tune:copper_card', id='tune', name='ทุ่งตะเกียง', description='หมู่บ้านชาวไร่ที่จุดตะเกียงรอคนกลับบ้าน', author='เจ้าของอาณาจักร', core=1, start='tune:town', color='#d9923b', **{'pass': 'tune:copper_card'}))
 I = lambda id, name, icon, price, level, kind, **k: dict(id=id, name=name, icon=icon, price=price, level=level, kind=kind, **k)
 dump(d+'/items/items.json', [
   I('tune:wheat_seed', 'เมล็ดข้าวสาลีทอง', 0, 6, 1, 'seed', grows='tune:wheat', minutes=5, cropRow=0), I('tune:wheat', 'ข้าวสาลีทอง', 1, 9, 1, 'material'),

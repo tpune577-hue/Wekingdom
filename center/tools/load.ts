@@ -247,7 +247,7 @@ export function crossCheck(b: Bundle, c: Content): { text: string; other: boolea
     for (const s of q.steps) for (const [k, kind] of [['npc', 'npcs'], ['monster', 'monsters'], ['item', 'items'], ['map', 'maps']] as const) if (k in s) need(q.id, kind, (s as any)[k]);
   }
   for (const r of b.recipes ?? []) { need(r.id, 'items', r.output); need(r.id, 'quests', r.quest); Object.keys(r.inputs ?? {}).forEach((i) => need(r.id, 'items', i)); }
-  need('kingdom.json', 'items', b.kingdom.pass);
+  need('kingdom.json', 'items', b.kingdom.pass); need('kingdom.json', 'quests', b.kingdom.graduation);
   for (const m of b.maps) for (const o of m.objects) {
     if (o.type === 'npc') need(m.id, 'npcs', o.name);
     if (o.type === 'monster') need(m.id, 'monsters', o.name);

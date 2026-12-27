@@ -10,7 +10,7 @@ const walk = (d: string) => { for (const n of readdirSync(d)) { const p = join(d
 walk(to);
 const edit = (f: string, fn: (v: any) => any) => { const p = join(to, f); writeFileSync(p, JSON.stringify(fn(JSON.parse(readFileSync(p, 'utf8'))), null, 2) + '\n'); };
 // ด่านเริ่มเกมมีที่ทุ่งตะเกียงที่เดียว: อาณาจักรใหม่ไม่ล็อกประตู และมีเควสต์ตัวอย่างอันเดียวให้แก้ต่อ
-edit('kingdom.json', ({ pass, ...k }) => ({ ...k, id, name, description: 'คำอธิบายอาณาจักร', author: 'ชื่อผู้สร้าง' }));
+edit('kingdom.json', ({ pass, graduation, ...k }) => ({ ...k, id, name, description: 'คำอธิบายอาณาจักร', author: 'ชื่อผู้สร้าง' }));
 edit('quests/quests.json', (q) => q.filter((x: any) => x.id === `${id}:slime_hunt`).map((x: any) => ({ ...x, name: 'ล่าสไลม์', steps: [{ ...x.steps[0], count: 3 }, x.steps[1]] })));
 edit('recipes/recipes.json', (r) => [...r.filter((x: any) => !x.quest), { id: `${id}:brew_potion`, name: 'ปรุงยาจากเมือก', station: 'workbench', inputs: { [`${id}:slime_gel`]: 3 }, output: `${id}:potion`, count: 1 }]);
 edit('items/items.json', (i) => i.filter((x: any) => x.id !== `${id}:copper_card`));

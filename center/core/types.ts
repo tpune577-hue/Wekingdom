@@ -3,7 +3,7 @@ export type Stats = { hp: number; atk: number; def: number; spd: number };
 export type Slot = 'weapon' | 'armor' | 'charm';
 export type Point = { x: number; y: number };
 
-export type Kingdom = { id: string; name: string; description: string; author: string; core: number; start: string; color?: string; pass?: string };
+export type Kingdom = { id: string; name: string; description: string; author: string; core: number; start: string; color?: string; pass?: string; graduation?: string };
 
 export type Item = {
   id: string; name: string; description?: string; icon: number; price: number; level: number;
