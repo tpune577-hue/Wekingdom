@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>แดนตะเกียง</title>
+<meta name="claude:search" content="ต้นแบบเกม RPG farming 2D ภาพพิกเซลโทนอบอุ่นหม่นใต้แสงตะเกียง เดินสำรวจ ปลูกผัก รับเควสต์ ต่อสู้เทิร์นเบสแบบร่วมมือ และข้ามไปอาณาจักรอื่นได้ A 2D pixel-art farming RPG prototype with co-op turn-based battles.">
+<link rel="stylesheet" href="main.css">
+</head>
+<body>
+<div id="game" aria-hidden="true"></div>
+<div id="tags" aria-hidden="true"></div>
+<section id="hud">
+  <div id="corner"><div id="status"></div><ul id="quests" aria-label="เควสต์ที่ทำอยู่"></ul></div>
+  <div id="place" role="status"></div>
+  <div id="toasts" role="status"></div>
+  <div id="talkbox"><ul id="log" aria-label="แชต" aria-live="polite"></ul><form id="chat"><input id="say" maxlength="120" autocomplete="off" aria-label="พิมพ์แชต" placeholder="คุยกับคนในแผนที่"></form></div>
+  <button id="bagbtn">กระเป๋า</button>
+</section>
+<section id="panel" role="dialog" hidden></section>
+<section id="battle" aria-label="ต่อสู้" hidden></section>
+<div id="offline" role="alert" hidden>หลุดจาก hub กำลังต่อใหม่</div>
+<main id="login"></main>
+<script type="module" src="main.js"></script>
+</body>
+</html>

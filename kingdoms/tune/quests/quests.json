@@ -1,0 +1,162 @@
+[
+  {
+    "id": "tune:sprout",
+    "name": "1. เพาะถั่วงอก",
+    "description": "ซื้อถั่วเขียวจากมะลิ ปลูกลงแปลง แล้วกลับมาเก็บเมื่อครบ 1 วัน",
+    "giver": "tune:somchai",
+    "steps": [
+      {
+        "type": "collect",
+        "item": "tune:bean_seed",
+        "count": 1
+      },
+      {
+        "type": "harvest",
+        "item": "tune:bean_sprout",
+        "count": 2
+      },
+      {
+        "type": "talk",
+        "npc": "tune:somchai",
+        "text": "งอกอวบเชียว มือปลูกผักของแท้"
+      }
+    ],
+    "rewards": {
+      "exp": 60,
+      "gold": 40,
+      "items": [
+        "tune:berry_seed"
+      ]
+    }
+  },
+  {
+    "id": "tune:slime_hunt",
+    "name": "2. ล่าสไลม์ 10 ตัว",
+    "description": "สไลม์เต็มทุ่งตะวันออก ชวนเพื่อนไปช่วยกันได้ นับให้ทุกคนในตี้",
+    "giver": "tune:somchai",
+    "steps": [
+      {
+        "type": "kill",
+        "monster": "tune:slime",
+        "count": 10
+      },
+      {
+        "type": "talk",
+        "npc": "tune:somchai",
+        "text": "ทุ่งโล่งขึ้นเยอะ ขอบใจมาก"
+      }
+    ],
+    "rewards": {
+      "exp": 100,
+      "gold": 80,
+      "items": [
+        "tune:potion",
+        "tune:potion"
+      ]
+    }
+  },
+  {
+    "id": "tune:mine_copper",
+    "name": "3. ขุดแร่ทองแดง",
+    "description": "เหมืองเก่าอยู่ใต้หมู่บ้าน ขุดมาให้ครบ 6 ก้อน",
+    "giver": "tune:krit",
+    "steps": [
+      {
+        "type": "collect",
+        "item": "tune:copper_ore",
+        "count": 6
+      },
+      {
+        "type": "talk",
+        "npc": "tune:krit",
+        "text": "แร่ดีทั้งนั้น เก็บไว้ถลุงเองได้เลย"
+      }
+    ],
+    "rewards": {
+      "exp": 50,
+      "gold": 30
+    }
+  },
+  {
+    "id": "tune:smelt_copper",
+    "name": "4. ถลุงแท่งทองแดง",
+    "description": "เอาแร่ใส่เตาหลอมข้างโต๊ะช่าง",
+    "giver": "tune:krit",
+    "requires": "tune:mine_copper",
+    "steps": [
+      {
+        "type": "craft",
+        "item": "tune:copper_bar",
+        "count": 2
+      },
+      {
+        "type": "talk",
+        "npc": "tune:krit",
+        "text": "เนื้อแน่นดี เอาแท่งนี้ไปทำบัตรได้ ลองถามผู้เฒ่าแสงดู"
+      }
+    ],
+    "rewards": {
+      "exp": 60,
+      "gold": 30
+    }
+  },
+  {
+    "id": "tune:copper_card",
+    "name": "5. บัตรประจำตัวทองแดง",
+    "description": "ทำบัตรที่โต๊ะช่าง แล้วประตูจะเปิดให้",
+    "giver": "tune:elder",
+    "requires": [
+      "tune:sprout",
+      "tune:slime_hunt",
+      "tune:smelt_copper"
+    ],
+    "steps": [
+      {
+        "type": "craft",
+        "item": "tune:copper_card",
+        "count": 1
+      },
+      {
+        "type": "talk",
+        "npc": "tune:elder",
+        "text": "ชื่อเจ้าอยู่บนบัตรแล้ว ไปสร้างอาณาจักรของเจ้าเถอะ"
+      }
+    ],
+    "rewards": {
+      "exp": 100,
+      "gold": 100
+    }
+  },
+  {
+    "id": "tune:light_beyond",
+    "name": "แสงอีกฟากประตู",
+    "description": "ผู้เฒ่าอยากรู้ว่าป่าหมอกสนยังมีแสงอยู่ไหม",
+    "giver": "tune:elder",
+    "requires": "tune:copper_card",
+    "steps": [
+      {
+        "type": "visit",
+        "map": "mira:woods"
+      },
+      {
+        "type": "collect",
+        "item": "mira:mist_ore",
+        "count": 1
+      },
+      {
+        "type": "deliver",
+        "npc": "tune:elder",
+        "item": "mira:mist_ore",
+        "count": 1,
+        "text": "แร่ยังเรืองแสง... แปลว่าเพื่อนเรายังอยู่ดี"
+      }
+    ],
+    "rewards": {
+      "exp": 150,
+      "gold": 120,
+      "items": [
+        "tune:lantern_charm"
+      ]
+    }
+  }
+]

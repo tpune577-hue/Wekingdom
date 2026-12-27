@@ -1,0 +1,87 @@
+[
+  {
+    "id": "mira:mist_seed",
+    "name": "เมล็ดผลหมอก",
+    "icon": 0,
+    "price": 16,
+    "level": 1,
+    "kind": "seed",
+    "grows": "mira:mist_fruit",
+    "minutes": 20,
+    "cropRow": 0
+  },
+  {
+    "id": "mira:mist_fruit",
+    "name": "ผลหมอก",
+    "icon": 1,
+    "price": 26,
+    "level": 1,
+    "kind": "material"
+  },
+  {
+    "id": "mira:mist_ore",
+    "name": "แร่หมอกเรือง",
+    "icon": 2,
+    "price": 24,
+    "level": 2,
+    "kind": "material",
+    "description": "พบเฉพาะในป่าหมอกสน"
+  },
+  {
+    "id": "mira:warden_core",
+    "name": "แก่นผู้พิทักษ์",
+    "icon": 3,
+    "price": 150,
+    "level": 6,
+    "kind": "material"
+  },
+  {
+    "id": "mira:mist_blade",
+    "name": "ดาบหมอก",
+    "icon": 4,
+    "price": 110,
+    "level": 4,
+    "kind": "gear",
+    "slot": "weapon",
+    "stats": {
+      "atk": 9,
+      "spd": 2
+    }
+  },
+  {
+    "id": "mira:slate_mail",
+    "name": "เกราะหินชนวน",
+    "icon": 5,
+    "price": 130,
+    "level": 5,
+    "kind": "gear",
+    "slot": "armor",
+    "stats": {
+      "def": 9,
+      "hp": 30
+    }
+  },
+  {
+    "id": "mira:warden_charm",
+    "name": "ตราผู้พิทักษ์",
+    "icon": 6,
+    "price": 150,
+    "level": 6,
+    "kind": "gear",
+    "slot": "charm",
+    "stats": {
+      "hp": 50,
+      "def": 3,
+      "spd": 2
+    }
+  },
+  {
+    "id": "mira:tonic",
+    "name": "น้ำค้างเยียวยา",
+    "icon": 7,
+    "price": 30,
+    "level": 3,
+    "kind": "potion",
+    "heal": 85
+  }
+]

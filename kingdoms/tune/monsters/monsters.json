@@ -1,0 +1,47 @@
+[
+  {
+    "id": "tune:slime",
+    "name": "สไลม์ทุ่ง",
+    "level": 1,
+    "hp": 28,
+    "atk": 8,
+    "def": 1,
+    "spd": 7,
+    "exp": 10,
+    "gold": 8,
+    "sprite": "slime.png",
+    "frame": 64,
+    "drops": [
+      {
+        "item": "tune:slime_gel",
+        "chance": 0.8
+      }
+    ]
+  },
+  {
+    "id": "tune:boar",
+    "name": "หมูป่าหลังดำ",
+    "level": 3,
+    "hp": 70,
+    "atk": 15,
+    "def": 7,
+    "spd": 13,
+    "exp": 30,
+    "gold": 22,
+    "sprite": "boar.png",
+    "frame": 64,
+    "drops": [
+      {
+        "item": "tune:boar_tusk",
+        "chance": 0.6
+      }
+    ],
+    "phases": [
+      {
+        "below": 0.4,
+        "action": "rage",
+        "text": "หมูป่าตะกุยดิน มันโกรธแล้ว!"
+      }
+    ]
+  }
+]

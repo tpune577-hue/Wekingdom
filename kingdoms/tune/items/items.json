@@ -1,0 +1,170 @@
+[
+  {
+    "id": "tune:wheat_seed",
+    "name": "เมล็ดข้าวสาลีทอง",
+    "icon": 0,
+    "price": 6,
+    "level": 1,
+    "kind": "seed",
+    "grows": "tune:wheat",
+    "minutes": 5,
+    "cropRow": 0
+  },
+  {
+    "id": "tune:wheat",
+    "name": "ข้าวสาลีทอง",
+    "icon": 1,
+    "price": 9,
+    "level": 1,
+    "kind": "material"
+  },
+  {
+    "id": "tune:berry_seed",
+    "name": "เมล็ดเบอร์รีแดง",
+    "icon": 2,
+    "price": 14,
+    "level": 1,
+    "kind": "seed",
+    "grows": "tune:berry",
+    "minutes": 15,
+    "cropRow": 1
+  },
+  {
+    "id": "tune:berry",
+    "name": "เบอร์รีแดง",
+    "icon": 3,
+    "price": 20,
+    "level": 1,
+    "kind": "material"
+  },
+  {
+    "id": "tune:slime_gel",
+    "name": "เมือกสไลม์",
+    "icon": 4,
+    "price": 5,
+    "level": 1,
+    "kind": "material"
+  },
+  {
+    "id": "tune:boar_tusk",
+    "name": "เขี้ยวหมูป่า",
+    "icon": 5,
+    "price": 18,
+    "level": 2,
+    "kind": "material"
+  },
+  {
+    "id": "tune:iron_sword",
+    "name": "ดาบเหล็กชาวไร่",
+    "icon": 6,
+    "price": 45,
+    "level": 1,
+    "kind": "gear",
+    "slot": "weapon",
+    "stats": {
+      "atk": 7
+    }
+  },
+  {
+    "id": "tune:leather",
+    "name": "เกราะหนังหมูป่า",
+    "icon": 7,
+    "price": 60,
+    "level": 2,
+    "kind": "gear",
+    "slot": "armor",
+    "stats": {
+      "def": 5,
+      "hp": 20
+    }
+  },
+  {
+    "id": "tune:lantern_charm",
+    "name": "จี้ตะเกียง",
+    "icon": 8,
+    "price": 40,
+    "level": 1,
+    "kind": "gear",
+    "slot": "charm",
+    "stats": {
+      "hp": 25,
+      "spd": 1
+    },
+    "description": "ของที่ระลึกจากผู้เฒ่า"
+  },
+  {
+    "id": "tune:potion",
+    "name": "ยาเบอร์รี",
+    "icon": 9,
+    "price": 15,
+    "level": 1,
+    "kind": "potion",
+    "heal": 55
+  },
+  {
+    "id": "tune:fire_sword",
+    "name": "ดาบเปลวตะวัน",
+    "icon": 10,
+    "price": 120,
+    "level": 5,
+    "kind": "gear",
+    "slot": "weapon",
+    "stats": {
+      "atk": 13,
+      "spd": 1
+    }
+  },
+  {
+    "id": "tune:sun_herb",
+    "name": "ดอกตะวันฉาย",
+    "icon": 11,
+    "price": 12,
+    "level": 1,
+    "kind": "material"
+  },
+  {
+    "id": "tune:bean_seed",
+    "name": "ถั่วเขียว",
+    "icon": 12,
+    "price": 5,
+    "level": 1,
+    "kind": "seed",
+    "grows": "tune:bean_sprout",
+    "minutes": 1440,
+    "cropRow": 2
+  },
+  {
+    "id": "tune:bean_sprout",
+    "name": "ถั่วงอก",
+    "icon": 13,
+    "price": 14,
+    "level": 1,
+    "kind": "material"
+  },
+  {
+    "id": "tune:copper_ore",
+    "name": "แร่ทองแดง",
+    "icon": 14,
+    "price": 6,
+    "level": 1,
+    "kind": "material",
+    "description": "ถลุงที่เตาหลอมได้"
+  },
+  {
+    "id": "tune:copper_bar",
+    "name": "แท่งทองแดง",
+    "icon": 15,
+    "price": 24,
+    "level": 1,
+    "kind": "material"
+  },
+  {
+    "id": "tune:copper_card",
+    "name": "บัตรประจำตัวทองแดง",
+    "icon": 16,
+    "price": 0,
+    "level": 1,
+    "kind": "material",
+    "description": "ใช้ผ่านประตูไปอาณาจักรอื่น"
+  }
+]

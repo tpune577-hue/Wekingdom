@@ -1,0 +1,32 @@
+{
+  "name": "realm-center",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "npm run build && npm run sync && node server/index.ts",
+    "fast": "npm run build && npm run sync && node server/index.ts --fast",
+    "hub": "node server/index.ts",
+    "build": "node tools/build.ts",
+    "sync": "node tools/sync.ts",
+    "watch": "node tools/sync.ts --watch",
+    "check": "node tools/check.ts",
+    "new-kingdom": "node tools/new-kingdom.ts",
+    "demo": "npm run sync && node tools/build.ts --demo",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@fontsource/chakra-petch": "^6.0.0",
+    "phaser": "^4.3.0",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/ws": "^8.18.2",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}

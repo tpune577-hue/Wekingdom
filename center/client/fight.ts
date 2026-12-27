@@ -1,0 +1,70 @@
+import Phaser from 'phaser';
+import type { Battle, BattleEvent, Fighter } from '../core/battle.ts';
+import { S } from './state.ts';
+import * as ui from './ui.ts';
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** ฉากต่อสู้ด้านข้าง: เล่นผลที่ hub คำนวณมาแล้ว ไม่ตัดสินอะไรเอง */
+export class Fight extends Phaser.Scene {
+  sprites = new Map<string, Phaser.GameObjects.Sprite>(); hp = new Map<string, number>(); shown: Fighter[] = []; zoom = 2; queue: Promise<void> = Promise.resolve(); busy = 0; run = 0;
+  constructor() { super('fight'); }
+  open(b: Battle) {
+    const fresh = !this.shown.length; S.battle = b;
+    if (fresh) { this.run++; ui.clearTags(); ui.closePanel(); ui.newRound(); this.shown = structuredClone(b.fighters); this.build(b); }
+    else for (const f of b.fighters) if (!this.shown.some((s) => s.id === f.id)) { this.shown.push(structuredClone(f)); this.layout(); } else if (!this.busy) this.shown.find((s) => s.id === f.id)!.max = f.max;
+    if (!this.busy) for (const f of b.fighters) this.hp.set(f.id, f.hp);
+    ui.battleUi(b, this.busy > 0);
+  }
+  build(b: Battle) {
+    this.children.removeAll(true); this.sprites.clear(); this.hp.clear(); const m = S.content.maps.get(b.map)!, W = this.scale.width, H = this.scale.height;
+    this.add.rectangle(0, 0, W, H, 0x171a15).setOrigin(0); const key = `${m.id.split(':')[0]}/images/${m.props.battleBg}`;
+    if (this.textures.exists(key)) this.add.image(W / 2, H * 0.5, key).setScale(Math.max(1, Math.ceil(Math.max(W / 800, (H * 0.8) / 450)))).setOrigin(0.5, 0.56);
+    this.layout();
+  }
+  spot(f: Fighter) {
+    const W = this.scale.width, H = this.scale.height, side = this.shown.filter((x) => x.side === f.side), i = side.findIndex((x) => x.id === f.id), narrow = W < 520, spread = Math.min(W, 760), mid = W / 2;
+    const base = H * (narrow ? 0.4 : 0.52);
+    if (f.side === 'party') return { x: Math.round(mid - spread * 0.2 - (i % 2) * spread * 0.14), y: Math.round(base + i * (narrow ? 30 : 20)) };
+    return f.boss ? { x: Math.round(mid + spread * 0.23), y: Math.round(base + 44) } : { x: Math.round(mid + spread * (side.some((x) => x.boss) ? 0.04 + (i % 2) * 0.07 : 0.15 + (i % 2) * 0.17)), y: Math.round(base + 10 + i * 24) };
+  }
+  layout() {
+    for (const f of this.shown) {
+      const p = this.spot(f); let s = this.sprites.get(f.id);
+      if (!s) {
+        if (f.side === 'party') s = this.add.sprite(p.x, p.y, `hero${f.sprite}`, 8);
+        else { const key = `${f.monster!.split(':')[0]}/images/${f.sprite}`; if (!this.anims.exists(key)) this.anims.create({ key, frames: this.anims.generateFrameNumbers(key, {}), frameRate: 5, repeat: -1 }); s = this.add.sprite(p.x, p.y, key, 0).play(key); s.setInteractive().on('pointerdown', () => ui.pickTarget(f.id)); }
+        this.add.ellipse(p.x, p.y - 3, f.boss ? 190 : 54, f.boss ? 28 : 14, 0x0f110e, 0.5).setDepth(p.y - 1).setData('of', f.id);
+        s.setOrigin(0.5, 1).setScale(2).setDepth(p.y); this.sprites.set(f.id, s); this.hp.set(f.id, f.hp);
+      }
+      s.setPosition(p.x, p.y).setAlpha(f.hp > 0 && !f.fled ? 1 : f.side === 'party' ? 0.35 : 0);
+    }
+  }
+  play(events: BattleEvent[], b: Battle) {
+    S.battle = b; this.busy++; ui.newRound(); const run = this.run; ui.battleUi(b, true); const after = structuredClone(b);
+    this.queue = this.queue.then(async () => {
+      for (const e of events) { if (run !== this.run) break; await this.show(e); }
+      this.busy--; if (run !== this.run || this.busy) return;
+      this.shown = structuredClone(after.fighters); for (const f of after.fighters) this.hp.set(f.id, f.hp); this.layout(); if (S.battle && !after.over) ui.battleUi(S.battle, false);
+    });
+  }
+  async show(e: BattleEvent) {
+    const at = (id: string) => { const s = this.sprites.get(id); return s ? { s, x: s.x * this.zoom, y: (s.y - s.displayHeight * 0.55) * this.zoom } : null; };
+    if (e.t === 'act') { const a = at(e.who); if (!a) return; const foe = this.shown.find((f) => f.id === e.who)?.side === 'foe', x = a.s.x; if (e.label !== 'โจมตี') ui.floater(a.x, a.y - 40, e.label, 'word'); if (e.label === 'โจมตี' || e.label === 'ฟันหนัก') { this.tweens.add({ targets: a.s, x: x + (foe ? -34 : 34), duration: 110, yoyo: true, hold: 60, onComplete: () => a.s.setX(x) }); await wait(150); } else await wait(380); }
+    else if (e.t === 'hit') { const a = at(e.target); this.hp.set(e.target, e.hp); if (!a) return; ui.floater(a.x, a.y, `${e.amount}${e.blocked ? ' กัน' : ''}`, this.shown.find((f) => f.id === e.target)?.side === 'party' ? 'hurt' : ''); a.s.setTint(0xffc27a); setTimeout(() => a.s.active && a.s.clearTint(), 130); this.cameras.main.shake(90, 0.003); await wait(430); }
+    else if (e.t === 'heal') { const a = at(e.target); this.hp.set(e.target, e.hp); if (a) ui.floater(a.x, a.y, `+${e.amount}`, 'heal'); await wait(430); }
+    else if (e.t === 'ko') { const a = at(e.target); if (a) this.tweens.add({ targets: a.s, alpha: this.shown.find((f) => f.id === e.target)?.side === 'party' ? 0.35 : 0, duration: 260 }); await wait(280); }
+    else if (e.t === 'flee') { const a = at(e.who); if (a) this.tweens.add({ targets: a.s, x: a.s.x - 90, alpha: 0, duration: 300 }); await wait(320); }
+    else if (e.t === 'phase') { ui.toast(e.text); this.cameras.main.shake(260, 0.006); await wait(800); }
+    else if (e.t === 'summon') { this.shown.push(e.fighter); this.layout(); await wait(350); }
+  }
+  /** รอแอนิเมชันรอบสุดท้ายจบก่อนปิดฉาก */
+  async done() { const run = this.run; await this.queue; await wait(350); if (run !== this.run) return false; this.run++; this.shown = []; S.battle = null; ui.hideBattle(); ui.clearTags(); return true; }
+  update() {
+    if (!S.battle) return; ui.timer();
+    for (const f of this.shown) {
+      const s = this.sprites.get(f.id), hp = this.hp.get(f.id) ?? f.hp; if (!s || hp <= 0 || f.fled) { ui.untag('f' + f.id); continue; }
+      const e = ui.tag('f' + f.id, this.spot(f).x * this.zoom, Math.max(f.boss ? 74 : 40, (s.y - (f.boss ? 236 : f.side === 'party' ? 94 : 84)) * this.zoom), () => ui.h('div', {}, ui.h('span', {}, f.name), ui.h('div', { class: 'bar' }, ui.h('i'))));
+      (e.querySelector('i') as HTMLElement).style.width = `${(hp / f.max) * 100}%`; e.classList.toggle('target', f.id === ui.getTarget() && this.shown.filter((x) => x.side === 'foe').length > 1);
+    }
+  }
+}

@@ -1,0 +1,23 @@
+[
+  {
+    "id": "tune:smelt_copper",
+    "name": "ถลุงแท่งทองแดง",
+    "station": "furnace",
+    "inputs": {
+      "tune:copper_ore": 3
+    },
+    "output": "tune:copper_bar",
+    "count": 1
+  },
+  {
+    "id": "tune:make_card",
+    "name": "ทำบัตรประจำตัวทองแดง",
+    "station": "workbench",
+    "inputs": {
+      "tune:copper_bar": 2
+    },
+    "output": "tune:copper_card",
+    "count": 1,
+    "quest": "tune:copper_card"
+  }
+]

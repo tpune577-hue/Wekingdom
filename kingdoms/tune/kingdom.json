@@ -1,0 +1,10 @@
+{
+  "id": "tune",
+  "name": "ทุ่งตะเกียง",
+  "description": "หมู่บ้านชาวไร่ที่จุดตะเกียงรอคนกลับบ้าน",
+  "author": "เจ้าของอาณาจักร",
+  "core": 1,
+  "start": "tune:town",
+  "color": "#d9923b",
+  "pass": "tune:copper_card"
+}

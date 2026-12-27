@@ -1,0 +1,24 @@
+[
+  {
+    "id": "mira:fern",
+    "name": "เฟิร์น",
+    "sprite": "fern.png",
+    "lines": [
+      "หมอกวันนี้บางกว่าทุกวัน สงสัยเพราะมีแขก"
+    ],
+    "shop": [
+      "mira:mist_seed",
+      "mira:tonic",
+      "mira:mist_blade",
+      "mira:slate_mail"
+    ]
+  },
+  {
+    "id": "mira:oran",
+    "name": "โอรัน",
+    "sprite": "oran.png",
+    "lines": [
+      "ข้างหน้าคือศาลเจ้า อย่าไปคนเดียว"
+    ]
+  }
+]

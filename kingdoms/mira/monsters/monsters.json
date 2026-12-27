@@ -1,0 +1,58 @@
+[
+  {
+    "id": "mira:wisp",
+    "name": "ดวงไฟหลงป่า",
+    "level": 3,
+    "hp": 52,
+    "atk": 14,
+    "def": 4,
+    "spd": 16,
+    "exp": 30,
+    "gold": 20,
+    "sprite": "wisp.png",
+    "frame": 64,
+    "drops": [
+      {
+        "item": "mira:mist_seed",
+        "chance": 0.4
+      }
+    ]
+  },
+  {
+    "id": "mira:warden",
+    "name": "ผู้พิทักษ์หิน",
+    "level": 8,
+    "boss": true,
+    "hp": 300,
+    "atk": 46,
+    "def": 14,
+    "spd": 12,
+    "exp": 380,
+    "gold": 300,
+    "sprite": "warden.png",
+    "frame": 128,
+    "drops": [
+      {
+        "item": "mira:warden_core",
+        "chance": 1
+      },
+      {
+        "item": "mira:warden_charm",
+        "chance": 0.5
+      }
+    ],
+    "phases": [
+      {
+        "below": 0.7,
+        "action": "summon",
+        "monster": "mira:wisp",
+        "text": "ผู้พิทักษ์เรียกดวงไฟมาช่วย!"
+      },
+      {
+        "below": 0.35,
+        "action": "rage",
+        "text": "แก่นหินลุกโชน ผู้พิทักษ์คลุ้มคลั่ง!"
+      }
+    ]
+  }
+]

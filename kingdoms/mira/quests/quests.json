@@ -1,0 +1,53 @@
+[
+  {
+    "id": "mira:lost_lights",
+    "name": "ส่งดวงไฟกลับบ้าน",
+    "description": "ดวงไฟหลงทางวนอยู่ในป่า ต้องมีคนช่วยให้มันสงบ",
+    "giver": "mira:fern",
+    "steps": [
+      {
+        "type": "kill",
+        "monster": "mira:wisp",
+        "count": 3
+      },
+      {
+        "type": "talk",
+        "npc": "mira:oran",
+        "text": "เฟิร์นส่งมาสินะ ป่าเงียบลงเยอะเลย"
+      }
+    ],
+    "rewards": {
+      "exp": 120,
+      "gold": 150,
+      "items": [
+        "mira:tonic"
+      ]
+    }
+  },
+  {
+    "id": "mira:stone_warden",
+    "name": "ผู้พิทักษ์ที่ตื่นขึ้น",
+    "description": "ผู้พิทักษ์หินตื่นแล้วและไม่จำใครเลย ชวนเพื่อนไปหยุดมัน",
+    "giver": "mira:oran",
+    "requires": "mira:lost_lights",
+    "steps": [
+      {
+        "type": "kill",
+        "monster": "mira:warden",
+        "count": 1
+      },
+      {
+        "type": "talk",
+        "npc": "mira:oran",
+        "text": "มันหลับแล้ว... ขอบคุณพวกเธอทุกคน"
+      }
+    ],
+    "rewards": {
+      "exp": 120,
+      "gold": 200,
+      "items": [
+        "mira:slate_mail"
+      ]
+    }
+  }
+]
