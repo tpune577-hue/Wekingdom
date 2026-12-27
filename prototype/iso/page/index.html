@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ต้นแบบ Wintertime</title>
+<meta name="claude:search" content="A playable prototype of a snowy pixel-art town seen in an isometric view, like a cosy farming RPG. The player walks a swordsman around a castle, an inn, a frozen fountain and a bridge, with snowfall, townspeople and morning, sunset and night light. Thai interface.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--wood:#1d1510;--gold:#b98a45;--lamp:#f3b557;--text:#f2e8d2;--dim:#bfae93}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#141a2c;color:var(--text);font:400 16px/1.5 "Chakra Petch",system-ui,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{display:block;width:100vw;height:100vh;height:100dvh;image-rendering:pixelated;touch-action:none;outline:0}
+.frame{background:linear-gradient(#2a1d14,var(--wood));border:2px solid var(--gold);box-shadow:0 0 0 2px #0d0906,inset 0 0 0 1px #0d0906}
+h1{position:fixed;left:14px;top:14px;margin:0;padding:5px 14px;font-size:17px;font-weight:700;color:var(--lamp);pointer-events:none}
+nav{position:fixed;right:14px;top:14px;display:flex;padding:3px;gap:3px}
+button{font:inherit;font-size:15px;color:var(--text);background:none;border:0;min-width:44px;min-height:40px;padding:0 11px;cursor:pointer}
+button:hover{background:#ffffff14}
+button[aria-pressed=true]{background:var(--lamp);color:#241703;font-weight:700}
+button:focus-visible{outline:2px solid #9fe0ff;outline-offset:-2px}
+#hint{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);margin:0;padding:6px 16px;width:max-content;max-width:calc(100vw - 28px);text-align:center;pointer-events:none;transition:opacity .6s}
+#say{position:fixed;left:0;top:0;margin:0;padding:3px 11px;max-width:210px;background:#f7efdc;color:#2a1d14;font-size:15px;line-height:1.35;text-align:center;border:2px solid #2a1d14;pointer-events:none}
+#stick{position:fixed;width:96px;height:96px;margin:-48px;border-radius:50%;border:2px solid #f2e8d299;background:#141a2c55;pointer-events:none}
+#stick i{position:absolute;left:28px;top:28px;width:36px;height:36px;border-radius:50%;background:var(--lamp)}
+[hidden]{display:none!important}
+@media(max-width:560px){h1{font-size:15px;padding:4px 10px;top:66px}nav{left:14px;justify-content:space-between}button{flex:1;padding:0 6px}}
+@media(prefers-reduced-motion:reduce){#hint{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="เมือง Wintertime เดินด้วยปุ่มลูกศรหรือแตะพื้น"></canvas>
+<h1 class="frame">Wintertime</h1>
+<nav class="frame" aria-label="เวลาในเมือง">
+<button data-mood="morning">เช้า</button><button data-mood="sunset">เย็น</button><button data-mood="night">กลางคืน</button><button id="auto">วนเวลา</button>
+</nav>
+<p id="say" hidden></p>
+<div id="stick" hidden><i></i></div>
+<p id="hint" class="frame" role="status">กำลังโหลดเมือง</p>
+<script type="module" src="game.js"></script>
+</body>
+</html>

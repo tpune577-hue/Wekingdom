@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# stands in for the blender program: blender -b --factory-startup -t N --python-exit-code 1 --python FILE -- ARGS
+D="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"; T=0
+while [ $# -gt 0 ]; do case $1 in -t) T=$2; shift 2;; --python-exit-code) shift 2;; --python) F=$2; shift 2;; --) shift; break;; *) shift;; esac; done
+exec "$D/bv/bin/python" -c 'import sys,runpy,bpy
+f,t=sys.argv[1],int(sys.argv[2]); sys.argv=[f,"--"]+sys.argv[3:]
+bpy.ops.wm.read_factory_settings()
+if t:
+    for s in bpy.data.scenes: s.render.threads_mode="FIXED"; s.render.threads=t
+runpy.run_path(f,run_name="__main__")' "$F" "$T" "$@"
