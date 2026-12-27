@@ -40,12 +40,12 @@ P['wall'] = bricks('castle_stone', *{'academy': ('#5a6d98', '#4e608a', '#38476c'
 P['wall_top'] = flat('castle_trim', {'academy': '#8fa3cc', 'throne': '#b4d4ec'}.get(THEME, '#98a4bc'), vary=.04)
 P['void'] = flat('void', '#141927' if THEME != 'cave' else '#1c1512', vary=0)
 P['rockw'] = rockmat('rock_cave', '#6b564a', '#8d7460', '#b69a78', crack='#4a3a38')
-P['rune'] = emit('rune', '#8fe6ff', 3.0); P['portal'] = emit('portal', {'wintertime': '#8fe0ff'}.get(KID, '#7ff0d0'), 2.4); P['fire'] = emit('fire_hot', '#ffb04a', 6)
+P['rune'] = emit('rune', '#8fe6ff', 3.0); P['portal'] = emit('portal', {'wintertime': '#8fe0ff'}.get(STYLE, '#7ff0d0'), 2.4); P['fire'] = emit('fire_hot', '#ffb04a', 6)
 P['ice'] = flat('ice_sheet', '#9fd8ee', .3, .5, vary=.04); P['ice_lt'] = flat('ice_light', '#d6f3fb', .3, .5, vary=.02)
-P['old'] = flat('old_stone', '#93a09c' if KID == 'mira' else '#a9b4c8', vary=.08); P['old_dk'] = flat('old_stone_dk', '#74827f' if KID == 'mira' else '#7f8ba4', vary=.08)
+P['old'] = flat('old_stone', '#93a09c' if STYLE == 'mira' else '#a9b4c8', vary=.08); P['old_dk'] = flat('old_stone_dk', '#74827f' if STYLE == 'mira' else '#7f8ba4', vary=.08)
 P['bone'] = flat('bone', '#e4dcc4', vary=.03); P['canvas'] = flat('canvas', '#8f9a72', vary=.05); P['canvas_lt'] = flat('canvas_lt', '#b9bf90', vary=.05)
 P['rug'] = flat('paint_wine', '#8e3146', vary=.03); P['hall_blue'] = flat('banner_blue', '#2c5fa8', vary=.02)
-SNOW = KID == 'wintertime' and not INDOOR
+SNOW = STYLE == 'wintertime' and not INDOOR
 
 
 # ---------------- พื้น: แถบสี่เหลี่ยมยาวตามแนวนอน ละเอียด 1/8 เมตร
@@ -131,7 +131,7 @@ def ruin(b, x, y, H_, broken, ice=False):
     b.box(x - .42, y - .42, 0, x + .42, y + .42, .28, d); b.cyl(x, y, .28, H_, .29, a, n=12)
     if broken: b.cyl(x + .03, y, H_, H_ + .22, .27, a, r1=.1, n=7); b.ball((x + .42, y - .34, .14), .17, a, n=6)
     else: b.box(x - .4, y - .4, H_, x + .4, y + .4, H_ + .22, d)
-    if SNOW or KID == 'mira': b.cyl(x, y, H_ + (.22 if not broken else .1), H_ + (.29 if not broken else .26), .3 if not broken else .2, P['snow' if SNOW else 'leaf_dk'], n=10)
+    if SNOW or STYLE == 'mira': b.cyl(x, y, H_ + (.22 if not broken else .1), H_ + (.29 if not broken else .26), .3 if not broken else .2, P['snow' if SNOW else 'leaf_dk'], n=10)
 
 
 HOUSES, SOLIDS = [], 0
@@ -203,8 +203,8 @@ def light(mood):
         world_gradient('#5c6fae' if not warm else '#8d7460', '#46548e' if not warm else '#5b4a44', .75 if THEME != 'dungeon' else .62)
         sun('Top', (-.55, -.80, 1.25), '#c3d2ff' if not warm else '#ffdcae', 1.35 if THEME != 'dungeon' else 1.05, 1.5); sun('Bounce', (.8, -.6, .35), '#7f8fd0' if not warm else '#c9a07a', .30, 60)
     elif mood == 'morning':
-        world_gradient('#86b4f2', '#dbe4ff', .55 if KID != 'mira' else .72)
-        sun('Morning_sun', (-.70, -.92, 1.02), '#ffecc8' if KID != 'mira' else '#f4f3d8', 3.6 if KID != 'mira' else 2.9, 1.0); sun('Bounce', (.9, -.5, .35), '#bfe3f2', .40, 60); sun('Water_bounce', (.75, -.62, -.42), '#a9dcf0', .75, 50)
+        world_gradient('#86b4f2', '#dbe4ff', .55 if STYLE != 'mira' else .72)
+        sun('Morning_sun', (-.70, -.92, 1.02), '#ffecc8' if STYLE != 'mira' else '#f4f3d8', 3.6 if STYLE != 'mira' else 2.9, 1.0); sun('Bounce', (.9, -.5, .35), '#bfe3f2', .40, 60); sun('Water_bounce', (.75, -.62, -.42), '#a9dcf0', .75, 50)
     elif mood == 'sunset':
         world_gradient('#a3a0e6', '#ffd0b0', .80)
         sun('Low_sun', (.90, -.42, .44), '#ffab6a', 3.5, 1.6); sun('Bounce', (-.6, -.75, .55), '#b9b2f2', .62, 60); sun('Water_bounce', (.75, -.62, -.42), '#ffb48e', .45, 50)

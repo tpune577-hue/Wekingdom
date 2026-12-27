@@ -42,6 +42,7 @@ npm run watch        # เปิดค้างไว้ แก้ไฟล์�
 ```
 
 แก้แผนที่ใน `kingdoms/kaen/maps/*.tmj` ด้วย [Tiled](https://www.mapeditor.org) ส่วนเควสต์ ไอเทม มอนสเตอร์ และ NPC เป็น JSON
+แก้พื้นหรือของในแผนที่แล้ว ฉากมุมเฉียงที่ติดมาจะเก่า เกมจะกลับไปใช้แผนที่แบบตารางจนกว่าจะ[สร้างฉากใหม่](art/iso/README.md)
 กติกาทั้งหมดอยู่ใน `AGENTS.md` ของอาณาจักร ให้ AI อ่านไฟล์นี้ก่อนช่วยทำ
 
 เมื่อแยกอาณาจักรเป็น repo ของตัวเองแล้ว เปลี่ยน `repo` ใน `center/realm.json` เป็น URL `https://…` ของ repo สาธารณะนั้น
@@ -61,6 +62,7 @@ npm run watch        # เปิดค้างไว้ แก้ไฟล์�
 - `center/tools` ตรวจ ดึง และสร้างอาณาจักร
 - `art/lpc/` ภาพต้นฉบับ LPC ที่ใช้ประกอบตัวละครและมอนสเตอร์ พร้อมรายชื่อผู้วาดใน `credits.json` (หน้าอ่านง่ายอยู่ที่ `library/credits.html`) สั่งประกอบใหม่ด้วย `python3 art/make.py lpc.py`
 - `kingdoms/` ทุ่งตะเกียง (ด่านเริ่มเกม), ป่าหมอกสน (ตัวอย่าง) และ Wintertime (เมืองเหนือ)
+- `art/iso/` สร้างฉากมุมเฉียงจากแผนที่ Tiled วิธีใช้อยู่ใน [art/iso/README.md](art/iso/README.md)
 - `art/` สคริปต์วาดภาพตัวอย่างและสร้างคลังกลาง (Python, numpy, Pillow)
 
 ทดสอบด้วย `npm test` และ `npm run typecheck`

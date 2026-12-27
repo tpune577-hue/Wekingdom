@@ -7,12 +7,12 @@ import winterart as wa
 from plan import *
 from walls import cells
 
-SNOW = KID == 'wintertime' and not INDOOR
+SNOW = STYLE == 'wintertime' and not INDOOR
 KIT = os.environ['PVKIT']; SRC = os.path.join(KIT, 'library'); LIB = os.path.join(WORK, 'lib')
 if SNOW: wa.snowlib(SRC, LIB); Image.fromarray(wa.field()).save(os.path.join(SRC, 'lawn.png'))
 else:
     LIB = SRC
-    if KID == 'mira':                                              # สนามมอสเข้มอมเขียวน้ำทะเล
+    if STYLE == 'mira':                                              # สนามมอสเข้มอมเขียวน้ำทะเล
         f = os.path.join(SRC, 'lawn.png'); src = os.path.join(SRC, 'lawn_0.png')
         if not os.path.exists(src): Image.open(f).save(src)
         a = np.asarray(Image.open(src).convert('RGB')).astype(float); g = a.mean(-1, keepdims=True); b = (a * .72 + g * .28) * np.array([.70, .84, .92]); Image.fromarray(np.clip(b, 0, 255).astype('u1')).save(f)
@@ -26,7 +26,7 @@ rs = np.random.RandomState(sum(map(ord, KID + MAP)))
 TILE = lambda x, y: (int(np.floor(x)), int(np.floor(-y)))
 
 # ---------------- ต้นไม้: เลือกขนาดใหญ่สุดที่ไม่บังทางเดินข้างหลัง
-if KID == 'tune': KINDS = [('autumn_' if k else 'oak_', s) for s in 'lms' for k in (0, 1)]
+if STYLE == 'tune': KINDS = [('autumn_' if k else 'oak_', s) for s in 'lms' for k in (0, 1)]
 snow = .55 if SNOW else 0.
 SPRUCE = [(wa.spruce(hw, t, st, i + 1, snow=snow)) for i, (hw, t, st) in enumerate(((42, 7, 22), (39, 7, 21), (36, 7, 20), (32, 6, 19), (28, 6, 17), (22, 5, 14), (18, 4, 12)))]
 
@@ -46,7 +46,7 @@ def hides(x, y, h_, r):
 
 
 def tree(x, y, kind, limit):
-    if KID == 'tune':
+    if STYLE == 'tune':
         for s in 'lms':
             n = kind + s; L = P.lib[n]
             if hides(x, y, L['h'] - 8, 26 if s == 'l' else 18) <= limit: P.prop(n, x, y, 0, sway='' if s == 'l' else 'tree', foot=.5); return

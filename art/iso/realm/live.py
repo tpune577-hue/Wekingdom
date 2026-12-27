@@ -36,7 +36,7 @@ if not INDOOR:
     for a in pvdrawn.bird(light='#4a5270', shade='#343a55', tip='#20243a'): v = B.frame(K.lit(a, 0, 0, F), whole=True); fl.append([v[0], v[1] - a.shape[1] // 2, v[2] - a.shape[0] // 2])
     for k, (gx, gy, rx, ry, per, way) in enumerate(((.62, .24, 300, 90, 29, 1), (.34, .5, 280, 80, 37, -1))):
         gx, gy = int(gx * W), int(gy * H); B.track('bird', 955 + k * .1, m=['morning', 'sunset'], f=fl, dirs=16, wings=3, cx=gx, cy=gy, rx=rx, ry=ry, per=per, ph=round(.17 + .37 * k, 2), dir=way, glide=2, b=[gx - rx - 20, gy - ry - 20, gx + rx + 20, gy + ry + 20])
-ice = KID != 'tune'                                                                # ประกายเวทหรือหิ่งห้อย
+ice = STYLE != 'tune'                                                                # ประกายเวทหรือหิ่งห้อย
 glow = [B.frame(same(T.art(r, {'a': ('#7fdcff' if ice else '#ffd36a', 150), 'b': ('#effdff' if ice else '#fff3c0', 255)})), whole=True) for r in (['a'], ['.a.', 'aba', '.a.'])]
 src = [(p['tx'] + .5, -(p['ty'] + .5)) for p in props if p['name'] in ('gate', 'crystal', 'icelamp', 'throne', 'circle')] if ice else []
 rng = np.random.RandomState(4)
@@ -48,7 +48,7 @@ for p in props:                                                                 
     x, y = p['tx'] + .5, -(p['ty'] + .5); fx, fy = (int(q) for q in scr(x, y - .46, .28)); fire = []; fr_, (ax, ay) = T.campfire()
     for a in fr_: fire.append(B.frame(same(a), fx - int(ax), fy - int(ay), whole=True))
     hl = T.halo(30, '#ff9a45'); B.track('fire', (x - y) * R2 + .5, f=fire, fps=9, halo=B.frame(same(hl), fx - hl.shape[1] // 2, fy - 6 - hl.shape[0] // 2, whole=True))
-if not INDOOR and KID == 'tune': K.leaves()
+if not INDOOR and STYLE == 'tune': K.leaves()
 
 o = rng.permutation(len(K.c.lights)); big, small = T.halo(27, '#ffc070'), T.halo(17, '#ffb45c'); cold = T.halo(24, '#7fdcff')
 for k, l in enumerate(K.c.lights):

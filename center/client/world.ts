@@ -72,7 +72,7 @@ export class World extends Phaser.Scene {
   build() {
     if (!this.msg) return;
     const m = this.map, kid = m.id.split(':')[0], msg = this.msg; this.children.removeAll(true); this.tweens.killAll();
-    this.others.clear(); this.marks.clear(); this.mons.clear(); this.plots.clear(); this.herbs.clear(); this.lamps = []; this.flies = []; this.after = null; this.actors = []; this.light = null; this.haze = null; this.snow = null;
+    this.others.clear(); this.marks.clear(); this.mons.clear(); this.plots.clear(); this.herbs.clear(); this.lamps = []; this.flies = []; this.after = null; this.actors = []; this.light = null; this.haze = null; this.snow = null; this.view = null;
     if (iso) this.buildIso(); else this.buildFlat(m, kid, msg);
     // ---- คน ----
     let steps = 0;
@@ -161,6 +161,8 @@ export class World extends Phaser.Scene {
       this.after = null; const to = this.spot(p.worldX, p.worldY), path = to && R.findPath(this.map, this.me.next, to); if (path) this.go(path);
     });
   }
+  pix(p: Point) { return center(p); }
+  path(to: Point) { return R.findPath(this.map, this.me.next, to); }
   /** ของที่อยู่ใต้จุดที่กด ถ้าซ้อนกันเอาตัวที่อยู่ใกล้กล้องกว่า */
   hit(px: number, py: number) {
     const box = (o: MapObject | BattleMark) => { const d = 'type' in o ? o.type : 'monster'; return iso ? (d === 'worldgate' ? [40, 105, 10] : d === 'monster' ? [26, 48, 10] : d === 'npc' ? [16, 58, 8] : d === 'station' ? [28, 50, 14] : [22, 22, 13]) : [d === 'worldgate' ? 48 : d === 'monster' ? 32 : 16, d === 'worldgate' ? 126 : d === 'monster' || d === 'npc' ? 62 : 30, 2]; };

@@ -14,7 +14,9 @@ PROP = {p['name']: p['value'] for p in TMJ.get('properties', [])}
 NAME = PROP.get('title', MAP)
 
 # แนวของฉาก: outdoor = กลางแจ้งสามช่วงแสง, cave / hall = ในถ้ำและในอาคาร แสงเดียว
-THEME = {'tune/mine': 'cave', 'wintertime/academy': 'academy', 'wintertime/dungeon': 'dungeon', 'wintertime/throne': 'throne'}.get(KID + '/' + MAP, KID)
+_iso = PROP.get('iso', '')                                         # property "iso" ของแผนที่: green, pine, snow, cave, hall, dungeon
+THEME = {'tune/mine': 'cave', 'wintertime/academy': 'academy', 'wintertime/dungeon': 'dungeon', 'wintertime/throne': 'throne'}.get(KID + '/' + MAP) or {'green': 'tune', 'pine': 'mira', 'snow': 'wintertime', 'hall': 'academy'}.get(_iso) or _iso or (KID if KID in ('mira', 'wintertime') else 'tune')
+STYLE = THEME if THEME in ('tune', 'mira', 'wintertime') else 'tune' if THEME == 'cave' else 'wintertime'
 INDOOR = THEME in ('cave', 'academy', 'dungeon', 'throne')
 MOODS = ['night'] if INDOOR else ['morning', 'sunset', 'night']
 LOW = -.62                                                        # ระดับน้ำ

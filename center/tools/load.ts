@@ -14,6 +14,14 @@ const OBJECT_TYPES = new Set(['spawn', 'portal', 'worldgate', 'npc', 'monster', 
 const TILE_LAYERS = new Set(['ground', 'detail', 'walls', 'above']);
 const GID = 0x0fffffff;
 
+/** ลายนิ้วมือของส่วนที่ถูกวาดลงฉากมุมเฉียง คิดเหมือน art/iso/stamp.py */
+export function sceneStamp(t: any) {
+  const a = [`${t.width},${t.height}`], n = (v: number) => Math.floor(v * 100 + 0.5);
+  for (const l of t.layers) if (l.type === 'tilelayer') a.push(`${l.name}:${l.data.join(',')}`);
+  else if (l.type === 'objectgroup') for (const o of l.objects) if (o.gid || ['sign', 'worldgate', 'plot', 'station'].includes(o.type)) a.push(`${o.gid ?? 0}|${o.gid ? '' : o.type}|${n(o.x)}|${n(o.y)}`);
+  return createHash('sha256').update(a.join('\n')).digest('hex').slice(0, 16);
+}
+
 export function loadKingdom(dir: string, expectId?: string): Loaded {
   const errors: string[] = [], warnings: string[] = [];
   const err = (f: string, m: string) => void errors.push(`${f}: ${m}`);
@@ -165,6 +173,7 @@ export function loadKingdom(dir: string, expectId?: string): Loaded {
     const nums = (a: unknown, n: number) => Array.isArray(a) && a.length === n && a.every(Number.isFinite);
     const grid = (g: any, per: number) => Number.isInteger(g?.w) && Number.isInteger(g?.h) && typeof g.data === 'string' && Buffer.from(g.data, 'base64').length === g.w * g.h * per;
     if (i.v !== 1 || !nums(i.view, 4) || !nums(i.org, 2) || !Array.isArray(i.moods) || !i.moods.length || i.moods.some((x: unknown) => !['morning', 'sunset', 'night'].includes(x as string)) || !grid(i.light, 3 * i.moods.length) || (i.ground && !grid(i.ground, 1))) { err(`${at}/iso.json`, 'รูปแบบไม่ถูกต้อง สร้างใหม่ด้วย art/iso/make.py'); continue; }
+    if (i.src !== sceneStamp(m.tiled)) { warnings.push(`${at}: แผนที่ถูกแก้หลังสร้างฉาก เกมจะใช้แผนที่แบบตารางไปก่อน สร้างฉากใหม่ด้วย art/iso/make.py`); continue; }
     if (s.w !== i.view[0] || s.h !== i.view[1] || !(s.w * s.h <= 8_000_000) || !Array.isArray(s.tracks) || !Array.isArray(s.rects) || !(s.sheets >= 0 && s.sheets <= 8) || s.tracks.some((t: any) => t.t === 'sea' && !(String(t.bits).startsWith('data:image/png;base64,') && String(t.bed).startsWith('data:image/png;base64,')))) { err(`${at}/scene.json`, 'รูปแบบไม่ถูกต้อง'); continue; }
     const d = readFileSync(join(dir, at, 'depth.png')); if (d.length < 24 || d.readUInt32BE(0) !== 0x89504e47 || d.readUInt32BE(16) !== s.w || d.readUInt32BE(20) !== s.h) err(`${at}/depth.png`, `ต้องเป็น PNG ขนาด ${s.w}×${s.h}`);
     let ok = true;
