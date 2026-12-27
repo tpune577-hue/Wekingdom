@@ -1,6 +1,6 @@
 // การต่อสู้เทิร์นเบส: ฟังก์ชันล้วน ไม่รู้จัก network หรือจอ
 import type { Monster, Stats } from './types.ts';
-import { SKILLS, bossScale, damage, type SkillId } from './rules.ts';
+import { BOSS_THAW, SKILLS, bossScale, damage, type SkillId } from './rules.ts';
 
 export type Command =
   | { type: 'skill'; skill: SkillId; target?: string }
@@ -12,12 +12,16 @@ export type Fighter = Stats & {
   id: string; name: string; side: 'party' | 'foe'; max: number; level: number; sprite: string;
   monster?: string; frame?: number; boss?: boolean; rage?: boolean; phasesDone: number;
   cooldowns: Partial<Record<SkillId, number>>; fled?: boolean; offline?: boolean;
+  skills?: SkillId[];             // สกิลที่เรียนมา นอกจากสกิลพื้นฐาน
+  frozen?: boolean; thaw?: number; // โดนแช่อยู่ / บอสแช่ซ้ำไม่ได้จนถึงรอบนี้
 };
 export type Battle = { id: string; map: string; round: number; fighters: Fighter[]; deadline: number; ready: string[]; over?: 'win' | 'lose' | 'fled' };
 export type BattleEvent =
   | { t: 'act'; who: string; label: string }
   | { t: 'hit'; who: string; target: string; amount: number; hp: number; blocked: boolean }
   | { t: 'heal'; who: string; target: string; amount: number; hp: number }
+  | { t: 'freeze'; target: string; resisted?: boolean }
+  | { t: 'thaw'; who: string }
   | { t: 'ko'; target: string }
   | { t: 'flee'; who: string }
   | { t: 'phase'; who: string; text: string }
@@ -33,9 +37,11 @@ export function makeFoe(m: Monster, id: string, players: number): Fighter {
   return { id, name: m.name, side: 'foe', hp, max: hp, atk: m.atk, def: m.def, spd: m.spd, level: m.level,
     sprite: m.sprite, monster: m.id, frame: m.frame, boss: m.boss, phasesDone: 0, cooldowns: {} };
 }
-export function makeHero(id: string, name: string, level: number, sprite: string, s: Stats): Fighter {
-  return { ...s, id, name, side: 'party', max: s.hp, level, sprite, phasesDone: 0, cooldowns: {} };
+export function makeHero(id: string, name: string, level: number, sprite: string, s: Stats, skills: SkillId[] = []): Fighter {
+  return { ...s, id, name, side: 'party', max: s.hp, level, sprite, phasesDone: 0, cooldowns: {}, skills };
 }
+/** ใช้สกิลนี้ได้ไหมในรอบนี้ */
+export const canUse = (f: Fighter, id: SkillId) => Object.hasOwn(SKILLS, id) && !f.cooldowns[id] && (!SKILLS[id].learned || !!f.skills?.includes(id));
 /** เพื่อนเข้ามากลางการต่อสู้: HP บอสเพิ่มตามจำนวนคน โดยรักษาสัดส่วนที่ตีไปแล้ว */
 export function joinBattle(b: Battle, hero: Fighter) {
   const before = party(b).length;
@@ -67,6 +73,11 @@ export function resolveRound(
     ev.push({ t: 'hit', who: src.id, target: dst.id, amount, hp: dst.hp, blocked });
     if (!dst.hp) ev.push({ t: 'ko', target: dst.id });
   };
+  const freeze = (dst: Fighter) => {
+    const resisted = !!dst.boss && (dst.thaw ?? 0) >= b.round;
+    if (!resisted) dst.frozen = true;
+    ev.push({ t: 'freeze', target: dst.id, ...(resisted && { resisted }) });
+  };
   const heal = (src: Fighter, dst: Fighter, amount: number) => {
     const n = Math.min(amount, dst.max - dst.hp); dst.hp += n;
     ev.push({ t: 'heal', who: src.id, target: dst.id, amount: n, hp: dst.hp });
@@ -75,6 +86,7 @@ export function resolveRound(
   const order = b.fighters.filter(standing).map((f) => ({ f, tie: rng() })).sort((x, y) => y.f.spd - x.f.spd || x.tie - y.tie);
   for (const { f } of order) {
     if (!standing(f)) continue;
+    if (f.frozen) { f.frozen = false; f.thaw = b.round + BOSS_THAW; ev.push({ t: 'thaw', who: f.id }); continue; }
     if (f.side === 'foe') {
       const next = monsters.get(f.monster!)?.phases?.[f.phasesDone];
       if (next && f.hp / f.max < next.below) {
@@ -98,9 +110,12 @@ export function resolveRound(
         const s = SKILLS[c.skill];
         ev.push({ t: 'act', who: f.id, label: s.name });
         if (s.cooldown) f.cooldowns[c.skill] = s.cooldown + 1;
+        if (s.exhaust) for (const k of Object.keys(SKILLS) as SkillId[]) if (k !== 'attack') f.cooldowns[k] = Math.max(f.cooldowns[k] ?? 0, s.exhaust + 1);
         if (s.heal) {
           const t = party(b).filter(standing).sort((x, y) => x.hp / x.max - y.hp / y.max)[0];
           heal(f, t, Math.round(t.max * s.heal));
+        } else if (s.area) {
+          for (const x of foes(b).filter(standing)) { hit(f, x, s.power!); if (s.freeze && standing(x)) freeze(x); }
         } else hit(f, foes(b).find((x) => x.id === c.target && standing(x)) ?? pick(foes(b).filter(standing)), s.power!);
       }
     }

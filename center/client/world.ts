@@ -4,6 +4,7 @@ import * as R from '../core/rules.ts';
 import type { GameMap, MapObject, Point } from '../core/types.ts';
 import { loadKingdomArt } from './assets.ts';
 import { LightLayer, type Lamp } from './light.ts';
+import { Snow } from './snow.ts';
 import { sound } from './sound.ts';
 import { S, hubNow, itemName } from './state.ts';
 import * as ui from './ui.ts';
@@ -47,7 +48,7 @@ class Walker {
 export class World extends Phaser.Scene {
   map!: GameMap; me!: Walker; others = new Map<string, Walker>(); marks = new Map<string, BattleMark>();
   mons = new Map<number, Phaser.GameObjects.Sprite>(); plots = new Map<number, Phaser.GameObjects.Image>(); herbs = new Map<number, Phaser.GameObjects.Image>();
-  light!: LightLayer; lamps: Lamp[] = []; flies: { o: Phaser.GameObjects.Rectangle; x: number; y: number; s: number }[] = []; haze!: Phaser.GameObjects.TileSprite;
+  light!: LightLayer; lamps: Lamp[] = []; flies: { o: Phaser.GameObjects.Rectangle; x: number; y: number; s: number }[] = []; haze!: Phaser.GameObjects.TileSprite; snow: Snow | null = null;
   after: MapObject | BattleMark | null = null; held: string[] = []; run: Point | null = null; ready = false; job = 0; msg!: Extract<ServerMsg, { t: 'map' }>; zoom = 2;
   constructor() { super('world'); }
 
@@ -88,7 +89,8 @@ export class World extends Phaser.Scene {
     this.light = new LightLayer(this, String(m.props.ambient ?? '#8a8570'));
     if (!this.textures.exists('haze')) { const t = this.textures.createCanvas('haze', 256, 128)!, g = t.context; for (let y = 0; y < 64; y++) for (let x = 0; x < 128; x++) { const v = Math.sin((x / 128) * 6.283 * 2 + Math.sin((y / 64) * 6.283) * 1.4) + Math.sin((y / 64) * 6.283 * 2 + Math.sin((x / 128) * 6.283) * 2); const a = Math.floor(Math.max(0, v) * 2) / 4; if (a) { g.fillStyle = `rgba(255,255,255,${a})`; g.fillRect(x * 2, y * 2, 2, 2); } } t.refresh(); }
     this.haze = this.add.tileSprite(0, 0, this.scale.width, this.scale.height, 'haze').setOrigin(0).setScrollFactor(0).setDepth(90003).setAlpha(0.075).setTint(parseInt(String(m.props.haze ?? '#c9b98a').slice(1), 16)).setTileScale(2);
-    for (let i = 0; i < 18; i++) this.flies.push({ o: this.add.rectangle(0, 0, 2, 2, i % 3 ? 0xf6dc84 : 0xa0d9bb).setDepth(90004), x: Math.random() * m.w * T, y: Math.random() * m.h * T, s: Math.random() * 100 });
+    this.snow = m.props.weather === 'snow' ? new Snow(this) : null;
+    if (!this.snow) for (let i = 0; i < 18; i++) this.flies.push({ o: this.add.rectangle(0, 0, 2, 2, i % 3 ? 0xf6dc84 : 0xa0d9bb).setDepth(90004), x: Math.random() * m.w * T, y: Math.random() * m.h * T, s: Math.random() * 100 });
     for (const id of this.plots.keys()) this.drawPlot(id);
     const cam = this.cameras.main, w = m.w * T, hh = m.h * T, mx = Math.max(0, (this.scale.width - w) / 2), my = Math.max(0, (this.scale.height - hh) / 2);
     cam.setBounds(-mx, -my, Math.max(w, this.scale.width), Math.max(hh, this.scale.height)).setRoundPixels(true); cam.centerOn(this.me.sprite.x, this.me.sprite.y); this.ready = true;
@@ -172,6 +174,7 @@ export class World extends Phaser.Scene {
     const cx = cam.worldView.x || cam.scrollX, cy = cam.worldView.y || cam.scrollY, sx = Math.round(cam.scrollX), sy = Math.round(cam.scrollY); void cx; void cy;
     if (Math.floor(time / 400) !== Math.floor((time - dt) / 400)) { for (const id of this.plots.keys()) this.drawPlot(id); for (const [id, im] of this.herbs) { const ok = (S.gathered[`${this.map.id}#${id}`] ?? 0) <= hubNow(); if (im.getData('node')) im.setAlpha(ok ? 1 : 0.4); else im.setVisible(ok); } }
     this.haze.setTilePosition(Math.floor(time / 90) + sx / 2, sy / 2);
+    this.snow?.update(time, sx, sy);
     for (const f of this.flies) { const t = time / 1000 + f.s; f.o.setPosition(Math.round((f.x + Math.sin(t * 0.7) * 26) / 2) * 2, Math.round((f.y + Math.sin(t * 1.1 + 2) * 16) / 2) * 2).setVisible(Math.sin(t * 1.9) > -0.2); }
     const walkers = [this.me, ...this.others.values()];
     this.light.draw([...this.lamps, ...walkers.map((w, i) => ({ x: w.sprite.x, y: w.sprite.y - 18, color: '#d99a55', radius: 2.7, flicker: false, seed: i }))], time, sx, sy);

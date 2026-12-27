@@ -24,4 +24,5 @@ repo นี้มีแต่ข้อมูลและภาพ ตัวเ�
 - `gather` แยกเวลาเป็นรายคน ใส่ `verb` เช่น ขุด และ `image` เป็นไฟล์ใน `images/` ได้
 - ช่อง Name ของ `station` เช่น `furnace` ต้องตรงกับ `station` ใน `recipes/*.json`
 - ช่อง Name ของ `npc` และ `monster` คือ ID เช่น `tune:slime`
-- ค่าของแผนที่: `title` `ambient` `haze` `battleBg` `levelCap`
+- ค่าของแผนที่: `title` `ambient` `haze` `battleBg` `levelCap` และ `weather` (มี `snow` = หิมะตก)
+- เควสต์สอนสกิลได้ด้วย `rewards.skill` (มี `frost` = เยือกแข็ง) ผู้เล่นได้สกิลเมื่อจบเควสต์ และใช้ได้ทุกอาณาจักร

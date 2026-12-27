@@ -1,0 +1,28 @@
+# กติกาสำหรับ AI ที่ช่วยสร้างอาณาจักรนี้
+
+repo นี้มีแต่ข้อมูลและภาพ ตัวเกมอยู่ที่ repo ของ center
+
+- ใช้ได้เฉพาะไฟล์ `.json` `.tmj` `.tsj` `.png` `.md` ห้ามเพิ่มโค้ด ตัวตรวจจะปฏิเสธทั้งอาณาจักร
+- ID ทุกตัวขึ้นต้นด้วย `<id อาณาจักร>:` และใช้ a-z 0-9 _
+- ห้ามแต่งชนิดไอเทม ขั้นเควสต์ หรือฟิลด์ใหม่ ชนิดที่มีจริงอยู่ใน `center/core/types.ts` และเพดานตัวเลขอยู่ใน `center/core/rules.ts`
+- ขั้นเควสต์มี `talk` `kill` `collect` `deliver` `harvest` `craft` `visit`
+- สูตรใน `recipes/*.json`: `{id, name, station, inputs: {ไอเทม: จำนวน}, output, count, quest?}` ของที่ได้ต้องราคารวมไม่เกิน 1.5 เท่าของวัตถุดิบ
+- `requires` ของเควสต์เป็น ID เดียวหรือหลาย ID ก็ได้
+- `pass` ใน `kingdom.json` คือไอเทมที่ต้องมีก่อนใช้ประตูออกจากอาณาจักรนี้ (ไม่ใส่ก็ได้)
+- แก้เสร็จต้องรันใน center: `npm run check -- <โฟลเดอร์นี้>` และแก้จนผ่าน
+- ภาพ: tile 32×32, ตัวละคร 32×48 (4 ท่าเดิน × 4 แถว: ลง ซ้าย ขวา ขึ้น), มอนสเตอร์ 64 หรือ 128 เรียงแนวนอน 4 เฟรม, ฉากต่อสู้ 800×450
+- โทนภาพ: เขียวมะกอกและน้ำตาลหม่น แสงส้มจากตะเกียงเป็นหย่อม ไล่สีเป็นขั้น เส้นขอบใช้เฉพาะตัวละคร
+- คลังกลางมีภาพ เสียง และแผนที่ให้หยิบ: ใน center รัน `npm run library -- <คำค้น>` และ `npm run library -- add <id> <โฟลเดอร์นี้>`
+- มอนสเตอร์ใส่ `sound` และ `fx` เป็น ID จากคลังได้ เช่น `"sound": "sfx/creatures/goblin"`, `"fx": "fx/attack/fireball"` ไม่ต้องคัดลอกไฟล์
+- ใช้เฉพาะภาพที่มีสิทธิ์ใช้ และจดที่มาใน `CREDITS.md`
+
+## แผนที่ (Tiled)
+
+- orthogonal, 32×32, ไม่ใช่ infinite, layer format เป็น CSV
+- tile layer ชื่อ `ground` `detail` `walls` `above`; tile ใน `walls` เดินทะลุไม่ได้
+- object ใช้ช่อง Class: `spawn`, `portal` {to, spawn}, `worldgate`, `npc`, `monster` {count}, `plot`, `light` {color, radius, flicker}, `sign` {text}, `gather` {item, minutes, verb, image}, `station` {title}
+- `gather` แยกเวลาเป็นรายคน ใส่ `verb` เช่น ขุด และ `image` เป็นไฟล์ใน `images/` ได้
+- ช่อง Name ของ `station` เช่น `furnace` ต้องตรงกับ `station` ใน `recipes/*.json`
+- ช่อง Name ของ `npc` และ `monster` คือ ID เช่น `tune:slime`
+- ค่าของแผนที่: `title` `ambient` `haze` `battleBg` `levelCap` และ `weather` (มี `snow` = หิมะตก)
+- เควสต์สอนสกิลได้ด้วย `rewards.skill` (มี `frost` = เยือกแข็ง) ผู้เล่นได้สกิลเมื่อจบเควสต์ และใช้ได้ทุกอาณาจักร

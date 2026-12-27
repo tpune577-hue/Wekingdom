@@ -1,7 +1,7 @@
 // hub: ผู้ตัดสินเพียงคนเดียวของเกม ไม่ผูกกับ WebSocket จึงรันบน server หรือในหน้าเว็บสาธิตก็ได้
 import { Content, kingdomOf, type GameMap, type MapObject, type Point, type Quest, type Recipe, type Step } from './types.ts';
 import * as R from './rules.ts';
-import { foes, joinBattle, makeFoe, makeHero, party, resolveRound, standing, type Battle, type BattleEvent, type Command } from './battle.ts';
+import { canUse, foes, joinBattle, makeFoe, makeHero, party, resolveRound, standing, type Battle, type BattleEvent, type Command } from './battle.ts';
 
 export type Char = {
   id: string; name: string; look: number; level: number; exp: number; gold: number;
@@ -129,6 +129,8 @@ export class Hub {
   private toast(p: Live, text: string, good = false, cue?: Cue) { p.send({ t: 'toast', text, good, ...(cue && { cue }) }); }
   private key(p: Live, id: number) { return `${p.char.map}#${id}`; }
   private mark(r: Room): BattleMark { return { id: r.b.id, x: r.spot.x, y: r.spot.y, name: foes(r.b)[0].name, count: party(r.b).length }; }
+  /** สกิลที่เรียนแล้ว นับจากเควสต์ที่จบ จึงไม่ต้องเก็บเพิ่มในเซฟ */
+  skillsOf(c: Char) { return [...new Set(c.done.map((q) => this.content.quests.get(q)?.rewards.skill).filter((s): s is R.SkillId => !!s && Object.hasOwn(R.SKILLS, s)))]; }
   private gearOf(c: Char) { return Object.values(c.gear).map((g) => this.content.items.get(g!)).filter((g) => !!g); }
 
   private sendMap(p: Live) {
@@ -202,6 +204,8 @@ export class Hub {
     delete c.quests[q.id]; c.done.push(q.id);
     const g = this.grant(p, kingdomOf(q.id), q.rewards.exp, q.rewards.gold, (q.rewards.items ?? []).filter((i) => this.content.items.has(i)));
     this.toast(p, `สำเร็จ: ${q.name}  +${g.exp} EXP  +${g.gold} เหรียญ`, true, 'done');
+    const sk = q.rewards.skill && Object.hasOwn(R.SKILLS, q.rewards.skill) ? R.SKILLS[q.rewards.skill as R.SkillId] : null;
+    if (sk) this.toast(p, `เรียนสกิลใหม่: ${sk.name} กดใช้ได้ตอนต่อสู้`, true);
   }
 
   // ---- คำสั่งจากผู้เล่น ----
@@ -333,7 +337,7 @@ export class Hub {
   // ---- การต่อสู้ ----
   private enterBattle(p: Live, r: Room) {
     const c = p.char; this.stop(p); p.battle = r.b.id;
-    joinBattle(r.b, makeHero(c.id, c.name, c.level, String(c.look), R.totalStats(c.level, this.gearOf(c), this.map(p).levelCap)));
+    joinBattle(r.b, makeHero(c.id, c.name, c.level, String(c.look), R.totalStats(c.level, this.gearOf(c), this.map(p).levelCap), this.skillsOf(c)));
     this.toRoom(r, { t: 'battle', battle: r.b, left: r.b.deadline - this.now() });
     this.cast(c.map, { t: 'state', id: c.id, level: c.level, battle: p.battle }); this.cast(c.map, { t: 'mark', id: r.b.id, battle: this.mark(r) });
   }
@@ -341,7 +345,7 @@ export class Hub {
   private command(p: Live, m: Extract<ClientMsg, { t: 'command' }>) {
     const r = p.battle ? this.rooms.get(p.battle) : undefined, f = r?.b.fighters.find((x) => x.id === p.char.id), cmd = m.command;
     if (!r || !f || !standing(f) || m.round !== r.b.round || r.cmds.has(f.id)) return;
-    if (cmd?.type === 'skill') { if (!Object.hasOwn(R.SKILLS, cmd.skill) || f.cooldowns[cmd.skill]) return; }
+    if (cmd?.type === 'skill') { if (!canUse(f, cmd.skill)) return; }
     else if (cmd?.type === 'item') {
       if (this.content.items.get(cmd.item)?.kind !== 'potion' || !p.char.bag[cmd.item]) return;
       add(p.char.bag, cmd.item, -1); this.me(p);

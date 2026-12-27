@@ -1,4 +1,4 @@
-"""วาดภาพและแผนที่ของอาณาจักรตัวอย่างทั้งสองแห่ง: python3 make.py"""
+"""วาดภาพและแผนที่ของอาณาจักรใน kingdoms/: python3 make.py"""
 import json, os
 from px import *
 from PIL import Image
@@ -306,4 +306,5 @@ def border(m, names, seed, gaps=lambda x, y: False):
 def fill_edges(m, open_cells):
     """ช่องขอบแผนที่กันเดินออก: ใช้ชั้น walls เป็นพุ่มมืด ๆ ไม่ได้ จึงวาง prop ทึบทุกช่องที่เหลือ"""
     return
-exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'worlds.py')).read())
+import sys
+for _f in sys.argv[1:] or ['worlds.py', 'winter.py']: exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), _f)).read())  # python3 make.py winter.py = เฉพาะ Wintertime

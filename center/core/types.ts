@@ -33,7 +33,7 @@ export type Step =
   | { type: 'visit'; map: string };
 export type Quest = {
   id: string; name: string; description: string; giver: string; requires?: string | string[]; steps: Step[];
-  rewards: { exp: number; gold: number; items?: string[] };
+  rewards: { exp: number; gold: number; items?: string[]; skill?: string }; // skill = สกิลที่สอนเมื่อจบเควสต์
 };
 
 /** สูตรที่ทำได้ที่วัตถุ station; quest = ใช้ได้เมื่อรับหรือจบเควสต์นั้นแล้ว */

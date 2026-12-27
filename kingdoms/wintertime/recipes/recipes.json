@@ -1,0 +1,90 @@
+[
+  {
+    "id": "wintertime:cook_roast",
+    "name": "ย่างเนื้อ",
+    "station": "kitchen",
+    "inputs": {
+      "wintertime:meat": 2
+    },
+    "output": "wintertime:roast",
+    "count": 1
+  },
+  {
+    "id": "wintertime:cook_stew",
+    "name": "ต้มสตูว์",
+    "station": "kitchen",
+    "inputs": {
+      "wintertime:meat": 2,
+      "wintertime:cabbage": 1
+    },
+    "output": "wintertime:stew",
+    "count": 1
+  },
+  {
+    "id": "wintertime:make_blade",
+    "name": "ตีมีดพรานเหนือ",
+    "station": "forge",
+    "inputs": {
+      "wintertime:pelt": 2,
+      "wintertime:ice_shard": 4
+    },
+    "output": "wintertime:hunter_blade",
+    "count": 1
+  },
+  {
+    "id": "wintertime:make_coat",
+    "name": "เย็บเสื้อหนังหมาป่า",
+    "station": "forge",
+    "inputs": {
+      "wintertime:pelt": 5
+    },
+    "output": "wintertime:wolf_coat",
+    "count": 1
+  },
+  {
+    "id": "wintertime:make_charm",
+    "name": "ร้อยเครื่องรางนักล่า",
+    "station": "forge",
+    "inputs": {
+      "wintertime:antler": 2,
+      "wintertime:claw": 2
+    },
+    "output": "wintertime:fang_charm",
+    "count": 1
+  },
+  {
+    "id": "wintertime:make_plate",
+    "name": "ทำเกราะหมีหิมะ",
+    "station": "forge",
+    "inputs": {
+      "wintertime:claw": 3,
+      "wintertime:pelt": 3,
+      "wintertime:frost_ore": 2
+    },
+    "output": "wintertime:bear_plate",
+    "count": 1
+  },
+  {
+    "id": "wintertime:make_sword",
+    "name": "ตีดาบเหมันต์",
+    "station": "forge",
+    "inputs": {
+      "wintertime:frost_ore": 5,
+      "wintertime:old_steel": 3,
+      "wintertime:bone": 2
+    },
+    "output": "wintertime:frost_sword",
+    "count": 1
+  },
+  {
+    "id": "wintertime:make_king",
+    "name": "ตีดาบราชันเหมันต์",
+    "station": "forge",
+    "inputs": {
+      "wintertime:king_heart": 1,
+      "wintertime:old_steel": 4
+    },
+    "output": "wintertime:king_blade",
+    "count": 1
+  }
+]

@@ -134,6 +134,8 @@ export function loadKingdom(dir: string, expectId?: string): Loaded {
     if (!q.rewards) err(at, 'ต้องมี rewards');
     else {
       num(at, q.rewards, 'exp', 0, R.maxQuestExp(q)); num(at, q.rewards, 'gold', 0, R.maxQuestGold(q));
+      const sk = q.rewards.skill;
+      if (sk !== undefined && !(Object.hasOwn(R.SKILLS, sk) && R.SKILLS[sk as R.SkillId].learned)) err(at, `rewards.skill "${sk}" ไม่มีให้สอน (มี ${Object.entries(R.SKILLS).filter(([, s]) => s.learned).map(([k]) => k).join(', ')})`);
       if ((q.rewards.items?.length ?? 0) > 3) err(at, 'ให้ไอเทมได้ไม่เกิน 3 ชิ้น');
     }
     return q;
@@ -225,6 +227,7 @@ export function loadKingdom(dir: string, expectId?: string): Loaded {
       if (['portal', 'monster', 'spawn'].includes(o.type) ? !R.findPath(m, spawn, o) : ['npc', 'worldgate', 'plot', 'gather', 'station'].includes(o.type) && !R.pathBeside(m, spawn, o))
         err(`${f} › ${o.type} ${o.name} (${o.x},${o.y})`, 'เดินจากจุดเกิดไปไม่ถึง');
     }
+    if (props.weather !== undefined && props.weather !== 'snow') err(f, `weather "${props.weather}" ยังไม่มี (มี snow)`);
     if (props.battleBg && !images.has(`images/${props.battleBg}`)) err(f, `ไม่พบภาพ images/${props.battleBg}`);
     return m;
   }

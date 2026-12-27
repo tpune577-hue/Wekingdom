@@ -133,13 +133,13 @@ export function battleUi(b: Battle, playing: boolean) {
   const foes = b.fighters.filter((f) => f.side === 'foe' && f.hp > 0); if (!foes.some((f) => f.id === target)) target = foes[0]?.id ?? '';
   const give = (command: Command) => { if (sent) return; sent = true; S.net.send({ t: 'command', round: b.round, command }); battleUi(b, false); };
   const can = !playing && !sent && me.hp > 0 && !me.fled;
-  const skill = (id: R.SkillId) => { const cd = me.cooldowns[id] ?? 0, s = R.SKILLS[id]; return h('button', { class: id === 'attack' ? 'primary' : '', title: s.description, disabled: !can || cd > 0, onclick: () => give({ type: 'skill', skill: id, target }) }, s.name, cd > 0 ? h('small', {}, `พัก ${cd}`) : null); };
+  const skill = (id: R.SkillId) => { const cd = me.cooldowns[id] ?? 0, s = R.SKILLS[id]; return h('button', { class: id === 'attack' ? 'primary' : '', title: s.description, disabled: !can || cd > 0, onclick: () => give({ type: 'skill', skill: id, target }) }, s.name, cd > 0 ? h('small', {}, `พัก ${cd}`) : s.area ? h('small', {}, 'ทุกตัว') : null); };
   const potion = bagItems().find(([i]) => i.kind === 'potion');
   const who = (f: Fighter) => h('li', { class: f.hp ? '' : 'down' }, h('b', {}, f.name), h('span', {}, f.fled ? 'หนีแล้ว' : f.offline ? 'หลุด' : !f.hp ? 'ล้ม' : b.ready.includes(f.id) ? 'พร้อม' : `${f.hp}/${f.max}`), h('div', { class: 'bar' }, h('i', { style: `width:${(f.hp / f.max) * 100}%` })));
   box.replaceChildren(h('ul', { class: 'party' }, ...b.fighters.filter((f) => f.side === 'party').map(who)),
     h('div', { class: 'cmd' }, h('p', { id: 'round' }, playing ? `รอบ ${Math.max(1, b.round - 1)}` : me.hp <= 0 ? 'คุณล้มแล้ว รอเพื่อนสู้ต่อ' : sent ? 'รอเพื่อนเลือกคำสั่ง' : `รอบ ${b.round} เลือกคำสั่ง`),
       foes.length > 1 && h('div', { class: 'targets', role: 'group', 'aria-label': 'เลือกเป้าหมาย' }, ...foes.map((f) => h('button', { 'aria-pressed': f.id === target, disabled: !can, onclick: () => { target = f.id; battleUi(b, playing); } }, f.name))),
-      h('div', { class: 'acts' }, skill('attack'), skill('power'), skill('mend'), h('button', { disabled: !can || !potion, onclick: () => potion && give({ type: 'item', item: potion[0].id }) }, 'ใช้ยา', h('small', {}, potion ? `×${potion[1]}` : 'หมด')), h('button', { disabled: !can, onclick: () => give({ type: 'defend' }) }, 'ป้องกัน'), h('button', { disabled: !can, onclick: () => give({ type: 'flee' }) }, 'หนี')), h('div', { class: 'timer' }, h('i', { id: 'timer' }))));
+      h('div', { class: 'acts' }, skill('attack'), skill('power'), skill('mend'), me.skills?.includes('frost') && skill('frost'), h('button', { disabled: !can || !potion, onclick: () => potion && give({ type: 'item', item: potion[0].id }) }, 'ใช้ยา', h('small', {}, potion ? `×${potion[1]}` : 'หมด')), h('button', { disabled: !can, onclick: () => give({ type: 'defend' }) }, 'ป้องกัน'), h('button', { disabled: !can, onclick: () => give({ type: 'flee' }) }, 'หนี')), h('div', { class: 'timer' }, h('i', { id: 'timer' }))));
 }
 export const pickTarget = (id: string) => { target = id; if (S.battle) battleUi(S.battle, false); };
 export const getTarget = () => target;

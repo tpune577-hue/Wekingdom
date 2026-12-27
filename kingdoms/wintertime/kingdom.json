@@ -1,0 +1,9 @@
+{
+  "id": "wintertime",
+  "name": "Wintertime",
+  "description": "เมืองเหนือใต้หิมะ ดินปลูกมีน้อย ต้องล่าเพื่ออยู่ และเรียนเวทน้ำแข็งได้ที่นี่ที่เดียว",
+  "author": "Pune",
+  "core": 1,
+  "start": "wintertime:town",
+  "color": "#5fa2bf"
+}

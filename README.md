@@ -59,7 +59,7 @@ npm run watch        # เปิดค้างไว้ แก้ไฟล์�
 - `center/client` จอเกม (Phaser)
 - `center/server` เว็บ WebSocket ล็อกอิน และที่เก็บเซฟ เล่นในเครื่องบันทึกที่ `center/data/save.json`
 - `center/tools` ตรวจ ดึง และสร้างอาณาจักร
-- `kingdoms/` อาณาจักรตัวอย่าง 2 แห่ง
+- `kingdoms/` ทุ่งตะเกียง (ด่านเริ่มเกม), ป่าหมอกสน (ตัวอย่าง) และ Wintertime (เมืองเหนือ)
 - `art/` สคริปต์วาดภาพตัวอย่างและสร้างคลังกลาง (Python, numpy, Pillow)
 
 ทดสอบด้วย `npm test` และ `npm run typecheck`

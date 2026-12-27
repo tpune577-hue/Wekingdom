@@ -1,0 +1,230 @@
+[
+  {
+    "id": "wintertime:provisions",
+    "name": "เสบียงของกองทหาร",
+    "description": "ล่ากวางหรือหมาป่าในทุ่งตะวันออก แล้วเอาเนื้อมาย่างที่หม้อไฟ",
+    "giver": "wintertime:oon",
+    "steps": [
+      {
+        "type": "collect",
+        "item": "wintertime:meat",
+        "count": 4
+      },
+      {
+        "type": "craft",
+        "item": "wintertime:roast",
+        "count": 2
+      },
+      {
+        "type": "deliver",
+        "npc": "wintertime:sila",
+        "item": "wintertime:roast",
+        "count": 2,
+        "text": "กลิ่นนี้ป้าอุ่นแน่ ๆ คืนนี้กองทหารได้กินอิ่มแล้ว"
+      }
+    ],
+    "rewards": {
+      "exp": 160,
+      "gold": 120,
+      "items": [
+        "wintertime:roast",
+        "wintertime:cabbage_seed",
+        "wintertime:cabbage_seed"
+      ]
+    }
+  },
+  {
+    "id": "wintertime:cabbage",
+    "name": "สวนเล็กในหิมะ",
+    "description": "ปลูกผักกาดหิมะในแปลงข้างหม้อไฟ โตใน 20 นาที",
+    "giver": "wintertime:oon",
+    "requires": "wintertime:provisions",
+    "steps": [
+      {
+        "type": "harvest",
+        "item": "wintertime:cabbage",
+        "count": 2
+      },
+      {
+        "type": "talk",
+        "npc": "wintertime:oon",
+        "text": "หัวแน่นดี เอาไปต้มสตูว์กับเนื้อนะ ฟื้นแรงดีกว่าย่างเยอะ"
+      }
+    ],
+    "rewards": {
+      "exp": 80,
+      "gold": 60,
+      "items": [
+        "wintertime:stew"
+      ]
+    }
+  },
+  {
+    "id": "wintertime:patrol",
+    "name": "ฝูงหมาป่านอกกำแพง",
+    "description": "หมาป่ามาเดินวนใกล้ประตูตะวันออก ลดจำนวนมันหน่อย",
+    "giver": "wintertime:sila",
+    "steps": [
+      {
+        "type": "kill",
+        "monster": "wintertime:wolf",
+        "count": 6
+      },
+      {
+        "type": "talk",
+        "npc": "wintertime:sila",
+        "text": "ฝีมือใช้ได้ ชื่อเจ้าอยู่ในบัญชีกองทหารเหนือแล้ว"
+      }
+    ],
+    "rewards": {
+      "exp": 120,
+      "gold": 180,
+      "items": [
+        "wintertime:roast",
+        "wintertime:roast"
+      ]
+    }
+  },
+  {
+    "id": "wintertime:coat",
+    "name": "ล่าเพื่อสวม",
+    "description": "เก็บหนังหมาป่า 5 ผืน แล้วทำเสื้อที่ลานช่าง",
+    "giver": "wintertime:heman",
+    "steps": [
+      {
+        "type": "collect",
+        "item": "wintertime:pelt",
+        "count": 5
+      },
+      {
+        "type": "craft",
+        "item": "wintertime:wolf_coat",
+        "count": 1
+      },
+      {
+        "type": "talk",
+        "npc": "wintertime:heman",
+        "text": "ใส่เลยอย่าเก็บ ถ้าได้เล็บหมีเมื่อไรมาทำเกราะดีกว่านี้"
+      }
+    ],
+    "rewards": {
+      "exp": 140,
+      "gold": 80,
+      "items": [
+        "wintertime:frost_ore",
+        "wintertime:frost_ore"
+      ]
+    }
+  },
+  {
+    "id": "wintertime:ice_class",
+    "name": "1. คาบแรกของเวทน้ำแข็ง",
+    "description": "อาจารย์หิมาขอผลึกน้ำแข็งไว้ใช้สอน เก็บได้ในทุ่ง หรือจากสไลม์น้ำแข็ง",
+    "giver": "wintertime:hima",
+    "steps": [
+      {
+        "type": "deliver",
+        "npc": "wintertime:hima",
+        "item": "wintertime:ice_shard",
+        "count": 5,
+        "text": "ถือไว้โดยไม่สะดุ้งได้ แปลว่ามีแวว ต่อไปคือสอบภาคสนาม"
+      }
+    ],
+    "rewards": {
+      "exp": 60,
+      "gold": 60
+    }
+  },
+  {
+    "id": "wintertime:ice_exam",
+    "name": "2. สอบเวทเยือกแข็ง",
+    "description": "ผ่านแล้วจะได้เรียนสกิลเยือกแข็ง",
+    "giver": "wintertime:hima",
+    "requires": "wintertime:ice_class",
+    "steps": [
+      {
+        "type": "kill",
+        "monster": "wintertime:ice_slime",
+        "count": 5
+      },
+      {
+        "type": "kill",
+        "monster": "wintertime:bear",
+        "count": 1
+      },
+      {
+        "type": "talk",
+        "npc": "wintertime:hima",
+        "text": "สอบผ่าน จำไว้ ใช้แล้วสกิลอื่นพักสามรอบ เลือกจังหวะให้ดี"
+      }
+    ],
+    "rewards": {
+      "exp": 180,
+      "gold": 100,
+      "skill": "frost"
+    }
+  },
+  {
+    "id": "wintertime:dungeon",
+    "name": "เสียงเดินยามใต้ปราสาท",
+    "description": "ลงไปใต้ปราสาท แล้วปลดปล่อยทหารยามที่ตายไปแล้ว",
+    "giver": "wintertime:win",
+    "requires": "wintertime:patrol",
+    "steps": [
+      {
+        "type": "visit",
+        "map": "wintertime:dungeon"
+      },
+      {
+        "type": "kill",
+        "monster": "wintertime:guard",
+        "count": 6
+      },
+      {
+        "type": "talk",
+        "npc": "wintertime:win",
+        "text": "เงียบลงแล้วจริง ๆ แต่ยังมีอีกคนที่ไม่ยอมหลับ"
+      }
+    ],
+    "rewards": {
+      "exp": 180,
+      "gold": 250,
+      "items": [
+        "wintertime:stew",
+        "wintertime:stew"
+      ]
+    }
+  },
+  {
+    "id": "wintertime:king",
+    "name": "ราชาที่ไม่ยอมหลับ",
+    "description": "ราชาองค์แรกของเมืองยังนั่งบนบัลลังก์น้ำแข็ง ชวนเพื่อนไปส่งท่าน",
+    "giver": "wintertime:win",
+    "requires": "wintertime:dungeon",
+    "steps": [
+      {
+        "type": "visit",
+        "map": "wintertime:throne"
+      },
+      {
+        "type": "kill",
+        "monster": "wintertime:king",
+        "count": 1
+      },
+      {
+        "type": "talk",
+        "npc": "wintertime:win",
+        "text": "หลับให้สบายเถิดท่านปู่ทวด... เมืองนี้เป็นหนี้พวกเจ้า"
+      }
+    ],
+    "rewards": {
+      "exp": 180,
+      "gold": 300,
+      "items": [
+        "wintertime:stew",
+        "wintertime:stew",
+        "wintertime:old_steel"
+      ]
+    }
+  }
+]

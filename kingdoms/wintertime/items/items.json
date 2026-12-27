@@ -1,0 +1,209 @@
+[
+  {
+    "id": "wintertime:cabbage_seed",
+    "name": "เมล็ดผักกาดหิมะ",
+    "icon": 0,
+    "price": 10,
+    "level": 1,
+    "kind": "seed",
+    "grows": "wintertime:cabbage",
+    "minutes": 20,
+    "cropRow": 0
+  },
+  {
+    "id": "wintertime:cabbage",
+    "name": "ผักกาดหิมะ",
+    "icon": 1,
+    "price": 15,
+    "level": 1,
+    "kind": "material",
+    "description": "ผักชนิดเดียวที่โตในดินเย็น"
+  },
+  {
+    "id": "wintertime:meat",
+    "name": "เนื้อสัตว์ป่า",
+    "icon": 2,
+    "price": 8,
+    "level": 2,
+    "kind": "material",
+    "description": "ย่างหรือต้มที่หม้อไฟกลางเมือง"
+  },
+  {
+    "id": "wintertime:pelt",
+    "name": "หนังหมาป่า",
+    "icon": 3,
+    "price": 14,
+    "level": 3,
+    "kind": "material"
+  },
+  {
+    "id": "wintertime:claw",
+    "name": "กรงเล็บหมีหิมะ",
+    "icon": 4,
+    "price": 24,
+    "level": 5,
+    "kind": "material"
+  },
+  {
+    "id": "wintertime:antler",
+    "name": "เขากวางหิมะ",
+    "icon": 5,
+    "price": 18,
+    "level": 4,
+    "kind": "material"
+  },
+  {
+    "id": "wintertime:ice_shard",
+    "name": "ผลึกน้ำแข็ง",
+    "icon": 6,
+    "price": 10,
+    "level": 2,
+    "kind": "material",
+    "description": "เย็นเจี๊ยบ ไม่ละลายแม้อยู่ในมือ"
+  },
+  {
+    "id": "wintertime:bone",
+    "name": "กระดูกทหารเก่า",
+    "icon": 7,
+    "price": 12,
+    "level": 4,
+    "kind": "material"
+  },
+  {
+    "id": "wintertime:old_steel",
+    "name": "เศษเหล็กกองทัพเก่า",
+    "icon": 8,
+    "price": 26,
+    "level": 6,
+    "kind": "material"
+  },
+  {
+    "id": "wintertime:roast",
+    "name": "เนื้อย่าง",
+    "icon": 9,
+    "price": 20,
+    "level": 3,
+    "kind": "potion",
+    "heal": 75
+  },
+  {
+    "id": "wintertime:stew",
+    "name": "สตูว์ผักกาดหิมะ",
+    "icon": 10,
+    "price": 40,
+    "level": 6,
+    "kind": "potion",
+    "heal": 130
+  },
+  {
+    "id": "wintertime:frost_ore",
+    "name": "แร่เหมันต์",
+    "icon": 11,
+    "price": 16,
+    "level": 3,
+    "kind": "material"
+  },
+  {
+    "id": "wintertime:hunter_blade",
+    "name": "มีดพรานเหนือ",
+    "icon": 12,
+    "price": 90,
+    "level": 4,
+    "kind": "gear",
+    "slot": "weapon",
+    "stats": {
+      "atk": 11,
+      "spd": 1
+    }
+  },
+  {
+    "id": "wintertime:frost_sword",
+    "name": "ดาบเหมันต์",
+    "icon": 13,
+    "price": 180,
+    "level": 8,
+    "kind": "gear",
+    "slot": "weapon",
+    "stats": {
+      "atk": 17,
+      "spd": 2
+    }
+  },
+  {
+    "id": "wintertime:wolf_coat",
+    "name": "เสื้อหนังหมาป่า",
+    "icon": 14,
+    "price": 95,
+    "level": 4,
+    "kind": "gear",
+    "slot": "armor",
+    "stats": {
+      "def": 7,
+      "hp": 30
+    }
+  },
+  {
+    "id": "wintertime:bear_plate",
+    "name": "เกราะหมีหิมะ",
+    "icon": 15,
+    "price": 160,
+    "level": 7,
+    "kind": "gear",
+    "slot": "armor",
+    "stats": {
+      "def": 11,
+      "hp": 40
+    }
+  },
+  {
+    "id": "wintertime:fang_charm",
+    "name": "เครื่องรางนักล่า",
+    "icon": 16,
+    "price": 110,
+    "level": 5,
+    "kind": "gear",
+    "slot": "charm",
+    "stats": {
+      "hp": 35,
+      "def": 2,
+      "spd": 3
+    }
+  },
+  {
+    "id": "wintertime:king_crown",
+    "name": "มงกุฎราชันเหมันต์",
+    "icon": 17,
+    "price": 260,
+    "level": 12,
+    "kind": "gear",
+    "slot": "charm",
+    "stats": {
+      "hp": 70,
+      "atk": 7,
+      "def": 4,
+      "spd": 2
+    }
+  },
+  {
+    "id": "wintertime:king_heart",
+    "name": "หัวใจน้ำแข็ง",
+    "icon": 18,
+    "price": 180,
+    "level": 10,
+    "kind": "material",
+    "description": "ยังเต้นอยู่ช้า ๆ เอาไปให้ช่างเหมตีเป็นดาบได้"
+  },
+  {
+    "id": "wintertime:king_blade",
+    "name": "ดาบราชันเหมันต์",
+    "icon": 19,
+    "price": 265,
+    "level": 12,
+    "kind": "gear",
+    "slot": "weapon",
+    "stats": {
+      "atk": 23,
+      "spd": 3
+    }
+  }
+]

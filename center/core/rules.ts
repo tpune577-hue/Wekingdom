@@ -52,11 +52,20 @@ export const WATER_BONUS = 0.1; // รดน้ำ 1 ครั้ง ลดเ�
 export const growMs = (minutes: number, waters: number) => minutes * 60_000 * (1 - WATER_BONUS * Math.min(waters, MAX_WATER));
 
 // ---- สกิล (อาณาจักรเพิ่มเองไม่ได้ ต้องเปิด PR) ----
-export type SkillId = 'attack' | 'power' | 'mend';
-export const SKILLS: Record<SkillId, { name: string; description: string; power?: number; heal?: number; cooldown: number }> = {
+export type SkillId = 'attack' | 'power' | 'mend' | 'frost';
+export type Skill = {
+  name: string; description: string; power?: number; heal?: number; cooldown: number;
+  learned?: boolean;  // ต้องเรียนจากเควสต์ที่มี rewards.skill ก่อน
+  area?: boolean;     // โดนศัตรูทุกตัว
+  freeze?: boolean;   // ศัตรูที่โดนข้ามตาถัดไป
+  exhaust?: number;   // หลังใช้ ทุกสกิลที่ไม่ใช่โจมตีปกติพักเท่านี้รอบ
+};
+export const BOSS_THAW = 3; // บอสละลายแล้วแช่ซ้ำไม่ได้กี่รอบ กันตี้ผลัดกันแช่จนบอสไม่ได้เล่น
+export const SKILLS: Record<SkillId, Skill> = {
   attack: { name: 'โจมตี', description: 'ฟันปกติ', power: 1, cooldown: 0 },
   power: { name: 'ฟันหนัก', description: 'แรง 1.6 เท่า พัก 2 รอบ', power: 1.6, cooldown: 2 },
   mend: { name: 'แสงเยียวยา', description: 'ฟื้น 25% ให้เพื่อนที่ HP น้อยสุด พัก 2 รอบ', heal: 0.25, cooldown: 2 },
+  frost: { name: 'เยือกแข็ง', description: 'โดนศัตรูทุกตัว แรง 1.2 เท่า และแช่แข็งให้ข้ามตาถัดไป แต่ใช้สกิลอื่นไม่ได้ 3 รอบ', power: 1.2, cooldown: 0, learned: true, area: true, freeze: true, exhaust: 3 },
 };
 
 // ---- การเดิน ----

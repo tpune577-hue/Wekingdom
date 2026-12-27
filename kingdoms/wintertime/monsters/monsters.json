@@ -1,0 +1,213 @@
+[
+  {
+    "id": "wintertime:ice_slime",
+    "name": "สไลม์น้ำแข็ง",
+    "level": 3,
+    "hp": 48,
+    "atk": 12,
+    "def": 3,
+    "spd": 8,
+    "exp": 28,
+    "gold": 18,
+    "sprite": "ice_slime.png",
+    "frame": 64,
+    "drops": [
+      {
+        "item": "wintertime:ice_shard",
+        "chance": 0.7
+      }
+    ],
+    "sound": "sfx/creatures/slime-bounce"
+  },
+  {
+    "id": "wintertime:elk",
+    "name": "กวางหิมะ",
+    "level": 4,
+    "hp": 62,
+    "atk": 14,
+    "def": 4,
+    "spd": 15,
+    "exp": 36,
+    "gold": 14,
+    "sprite": "elk.png",
+    "frame": 64,
+    "drops": [
+      {
+        "item": "wintertime:meat",
+        "chance": 1
+      },
+      {
+        "item": "wintertime:antler",
+        "chance": 0.5
+      }
+    ],
+    "sound": "sfx/combat/quick-jab"
+  },
+  {
+    "id": "wintertime:wolf",
+    "name": "หมาป่าเหมันต์",
+    "level": 5,
+    "hp": 62,
+    "atk": 16,
+    "def": 5,
+    "spd": 17,
+    "exp": 45,
+    "gold": 28,
+    "sprite": "wolf.png",
+    "frame": 64,
+    "drops": [
+      {
+        "item": "wintertime:pelt",
+        "chance": 0.65
+      },
+      {
+        "item": "wintertime:meat",
+        "chance": 0.5
+      }
+    ],
+    "sound": "sfx/combat/spin-attack"
+  },
+  {
+    "id": "wintertime:bear",
+    "name": "หมีหิมะ",
+    "level": 7,
+    "hp": 165,
+    "atk": 34,
+    "def": 10,
+    "spd": 10,
+    "exp": 70,
+    "gold": 60,
+    "sprite": "bear.png",
+    "frame": 64,
+    "drops": [
+      {
+        "item": "wintertime:claw",
+        "chance": 0.9
+      },
+      {
+        "item": "wintertime:meat",
+        "chance": 1
+      },
+      {
+        "item": "wintertime:pelt",
+        "chance": 0.4
+      }
+    ],
+    "sound": "sfx/combat/ground-slam",
+    "phases": [
+      {
+        "below": 0.4,
+        "action": "rage",
+        "text": "หมีหิมะลุกขึ้นยืนสองขา มันโกรธแล้ว!"
+      }
+    ]
+  },
+  {
+    "id": "wintertime:bat",
+    "name": "ค้างคาวถ้ำแข็ง",
+    "level": 6,
+    "hp": 68,
+    "atk": 19,
+    "def": 4,
+    "spd": 22,
+    "exp": 54,
+    "gold": 34,
+    "sprite": "bat.png",
+    "frame": 64,
+    "drops": [
+      {
+        "item": "wintertime:ice_shard",
+        "chance": 0.5
+      }
+    ],
+    "sound": "sfx/creatures/bat-squeak"
+  },
+  {
+    "id": "wintertime:guard",
+    "name": "ทหารยามไร้วิญญาณ",
+    "level": 8,
+    "hp": 104,
+    "atk": 31,
+    "def": 12,
+    "spd": 12,
+    "exp": 76,
+    "gold": 58,
+    "sprite": "guard.png",
+    "frame": 64,
+    "drops": [
+      {
+        "item": "wintertime:bone",
+        "chance": 0.8
+      },
+      {
+        "item": "wintertime:old_steel",
+        "chance": 0.45
+      }
+    ],
+    "sound": "sfx/combat/iron-parry"
+  },
+  {
+    "id": "wintertime:wraith",
+    "name": "ภูตเยือกแข็ง",
+    "level": 9,
+    "hp": 116,
+    "atk": 40,
+    "def": 8,
+    "spd": 18,
+    "exp": 88,
+    "gold": 70,
+    "sprite": "wraith.png",
+    "frame": 64,
+    "drops": [
+      {
+        "item": "wintertime:ice_shard",
+        "chance": 0.9
+      },
+      {
+        "item": "wintertime:old_steel",
+        "chance": 0.3
+      }
+    ],
+    "sound": "sfx/magic/ice-lance",
+    "fx": "fx/astral/ghostwing"
+  },
+  {
+    "id": "wintertime:king",
+    "name": "ราชันเหมันต์",
+    "level": 13,
+    "hp": 760,
+    "atk": 84,
+    "def": 22,
+    "spd": 16,
+    "exp": 640,
+    "gold": 600,
+    "sprite": "king.png",
+    "frame": 128,
+    "drops": [
+      {
+        "item": "wintertime:king_heart",
+        "chance": 1
+      },
+      {
+        "item": "wintertime:king_crown",
+        "chance": 0.4
+      }
+    ],
+    "boss": true,
+    "sound": "sfx/magic/ice-lance",
+    "fx": "fx/astral/glacial-spire",
+    "phases": [
+      {
+        "below": 0.7,
+        "action": "summon",
+        "monster": "wintertime:guard",
+        "text": "ราชันเหมันต์ปลุกทหารเก่าขึ้นมา!"
+      },
+      {
+        "below": 0.35,
+        "action": "rage",
+        "text": "บัลลังก์แตกร้าว ราชันเหมันต์เดือดดาล!"
+      }
+    ]
+  }
+]

@@ -1,6 +1,7 @@
 {
   "kingdoms": [
     { "id": "tune", "repo": "../kingdoms/tune" },
-    { "id": "mira", "repo": "../kingdoms/mira" }
+    { "id": "mira", "repo": "../kingdoms/mira" },
+    { "id": "wintertime", "repo": "../kingdoms/wintertime" }
   ]
 }
