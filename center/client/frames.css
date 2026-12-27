@@ -10,7 +10,7 @@ button.primary,#login a.primary{border-image-source:url("assets/ui/button-gold.p
 button:hover:not(:disabled),.btn:hover,#login a.primary:hover{background:none;filter:brightness(1.14)}button.primary:hover:not(:disabled){background:none}
 button:active:not(:disabled){translate:0 2px;filter:brightness(.92)}button:disabled{opacity:.5;filter:saturate(.5)}
 .targets button{min-height:36px;padding:0 4px}.targets [aria-pressed=true]{border-image-source:url("assets/ui/button-on.png");color:#fff}
-.x{border:0;border-image:none;min-height:38px}
+#mini{border:8px solid;border-image:url("assets/ui/chip.png") 5/10px stretch;background:#12140e;background-clip:border-box}.x{border:0;border-image:none;min-height:38px}
 .look{padding:0}.look[aria-pressed=true]{border-image-source:url("assets/ui/button-on.png");background:none}
 .fields input,input,dialog textarea{border:6px solid;border-image:url("assets/ui/slot.png") 3 fill/6px stretch;background:none;padding:4px 7px}#say{background:none}
 .item{grid-template-columns:40px 1fr auto}.item.realm{grid-template-columns:1fr auto}.item .icon{box-sizing:content-box;border:4px solid;border-image:url("assets/ui/slot.png") 2/4px stretch;background-color:#0e0c09}

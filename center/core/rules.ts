@@ -1,5 +1,5 @@
 // กติกากลาง: ตัวเลขทุกตัวของเกมอยู่ที่นี่ที่เดียว
-import type { GameMap, Item, Monster, Point, Quest, Stats } from './types.ts';
+import type { Content, GameMap, Item, Monster, Point, Quest, Stats } from './types.ts';
 
 export const CORE_VERSION = 1;
 export const TILE = 32;
@@ -115,4 +115,12 @@ export function pathBeside(m: GameMap, from: Point, target: Point): Point[] | nu
     const l = pathLen(from, p); if (l < len) { best = p; len = l; }
   }
   return best;
+}
+
+/** ทำไมวาร์ปไปแผนที่นี้ไม่ได้ (null = ได้) ใช้ทั้ง hub และหน้าจอ: ต้องเคยเดินไปเอง ข้ามอาณาจักรต้องมีบัตรเหมือนใช้ประตู */
+export function warpProblem(content: Content, c: { map: string; bag: Record<string, number>; seen?: string[] }, to: string): string | null {
+  const m = content.maps.get(to), kid = (id: string) => id.split(':')[0]; if (!m || to === c.map) return 'อยู่ที่นี่แล้ว';
+  if (!c.seen?.includes(to)) return 'ยังไม่เคยไป'; if (m.props.warp === false) return 'ต้องเดินไปเอง';
+  const pass = kid(to) !== kid(c.map) && content.bundles.find((b) => b.kingdom.id === kid(c.map))?.kingdom.pass;
+  return pass && !c.bag[pass] ? `ต้องมี${content.items.get(pass)?.name ?? 'บัตรผ่าน'}ก่อน` : null;
 }

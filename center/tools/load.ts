@@ -255,6 +255,7 @@ export function loadKingdom(dir: string, expectId?: string): Loaded {
         err(`${f} › ${o.type} ${o.name} (${o.x},${o.y})`, 'เดินจากจุดเกิดไปไม่ถึง');
     }
     if (props.weather !== undefined && props.weather !== 'snow') err(f, `weather "${props.weather}" ยังไม่มี (มี snow)`);
+    if (props.warp !== undefined && typeof props.warp !== 'boolean') err(f, 'warp ต้องเป็น true หรือ false');
     if (props.battleBg && !images.has(`images/${props.battleBg}`)) err(f, `ไม่พบภาพ images/${props.battleBg}`);
     return m;
   }

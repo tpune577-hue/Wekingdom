@@ -219,7 +219,7 @@ class Map:
                 if s.bridge[y, x] and w: L['detail'][y, x] = G(12+x % 4, 6)
         layers = [dict(id=i+1, name=k, type='tilelayer', width=W, height=H, x=0, y=0, opacity=1, visible=True, data=v.ravel().tolist()) for i, (k, v) in enumerate(L.items())]
         layers.append(dict(id=4, name='objects', type='objectgroup', draworder='topdown', x=0, y=0, opacity=1, visible=True, objects=s.obj))
-        P = lambda d: [dict(name=k, type='int' if isinstance(v, int) else 'float' if isinstance(v, float) else 'string', value=v) for k, v in d.items()]
+        P = lambda d: [dict(name=k, type='bool' if isinstance(v, bool) else 'int' if isinstance(v, int) else 'float' if isinstance(v, float) else 'string', value=v) for k, v in d.items()]
         json.dump(dict(type='map', version='1.10', tiledversion='1.11.0', orientation='orthogonal', renderorder='right-down', infinite=False, width=W, height=H, tilewidth=32, tileheight=32, nextlayerid=5, nextobjectid=s.n, properties=P(s.props), layers=layers,
           tilesets=[dict(firstgid=1, name='ground', image='../images/tileset.png', imagewidth=512, imageheight=224, tilewidth=32, tileheight=32, columns=16, tilecount=112, margin=0, spacing=0),
                     dict(firstgid=300, name='props', columns=0, tilecount=len(PROPS), tilewidth=160, tileheight=160, margin=0, spacing=0, grid=dict(orientation='orthogonal', width=1, height=1),

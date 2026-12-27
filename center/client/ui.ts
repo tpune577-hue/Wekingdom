@@ -61,9 +61,10 @@ export function initChat() {
 // ---- หน้าต่าง ----
 let panelKind = '';
 export const panelOpen = () => !!panelKind;
+export const panelIs = (kind: string) => panelKind === kind;
 export function closePanel() { panelKind = ''; $('panel').hidden = true; $('panel').replaceChildren(); }
-function panel(kind: string, title: string, ...body: Kid[]) {
-  const same = panelKind === kind, p = $('panel'), top = p.querySelector('.body')?.scrollTop ?? 0; panelKind = kind; p.hidden = false;
+export function panel(kind: string, title: string, ...body: Kid[]) {
+  const same = panelKind === kind, p = $('panel'), top = p.querySelector('.body')?.scrollTop ?? 0; panelKind = kind; p.hidden = false; p.dataset.kind = kind;
   p.replaceChildren(h('header', {}, h('h2', {}, title), h('button', { class: 'x', 'aria-label': 'ปิด', onclick: closePanel }, '✕')), h('div', { class: 'body' }, ...body));
   if (same) p.querySelector('.body')!.scrollTop = top;
 }

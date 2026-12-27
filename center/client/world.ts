@@ -162,6 +162,18 @@ export class World extends Phaser.Scene {
     });
   }
   pix(p: Point) { return center(p); }
+  /** ขนาดแผนที่เป็นพิกเซล และภาพแผนที่ย่อ (map.ts) */
+  extent() { return iso ? { w: iso.w, h: iso.h } : { w: this.map.w * T, h: this.map.h * T }; }
+  chart(g: CanvasRenderingContext2D) {
+    const still = iso?.scene.lights[iso.mood]?.still; if (still) { g.filter = iso!.meta.moods.length > 1 && iso!.mood === 'night' ? 'brightness(1.35)' : 'none'; g.drawImage(still, 0, 0); g.filter = 'none'; return; }
+    const m = this.map; for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) { g.fillStyle = m.blocked[y * m.w + x] ? '#2c3526' : (x + y) % 2 ? '#7d8159' : '#777b54'; g.fillRect(x * T, y * T, T + 0.5, T + 0.5); }
+  }
+  /** เดินไปจุดที่กดบนแผนที่ใหญ่ ใกล้ทางออก คน หรือป้ายในระยะ near ให้ไปหาสิ่งนั้น */
+  walkTo(x: number, y: number, near: number) {
+    if (!this.ready || S.battle) return; this.run = null;
+    const d = (o: Point) => Math.hypot(center(o).x - x, center(o).y - y), o = this.things().filter((o) => 'type' in o && ['portal', 'npc', 'worldgate'].includes(o.type) && d(o) < near).sort((a, b) => d(a) - d(b))[0]; if (o) return this.approach(o);
+    this.after = null; const to = this.spot(x, y), path = to && this.path(to); if (path) this.go(path); else ui.toast('เดินไปตรงนั้นไม่ได้');
+  }
   path(to: Point) { return R.findPath(this.map, this.me.next, to); }
   /** ของที่อยู่ใต้จุดที่กด ถ้าซ้อนกันเอาตัวที่อยู่ใกล้กล้องกว่า */
   hit(px: number, py: number) {

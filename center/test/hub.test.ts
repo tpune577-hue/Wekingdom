@@ -59,3 +59,17 @@ test('โกงไม่ได้: วาร์ป ซื้อโดยเง�
   b.char.bag['tune:fire_sword'] = 1; b.message({ t: 'equip', item: 'tune:fire_sword' }); assert.equal(b.char.gear.weapon, undefined);
 });
 test('เพดาน EXP ต่อวันต่ออาณาจักร', () => { assert.equal(R.dailyExp(5), 1000); });
+test('วาร์ปจากแผนที่ย่อ: ไปได้เฉพาะที่เคยเดินถึง ห้ามข้ามประตูที่ต้องมีบัตร ห้องบอส และระหว่างต่อสู้', () => {
+  const w = world(), a = w.player('warp'), at = () => a.char.map, go = (to: string) => a.message({ t: 'warp', to });
+  assert.deepEqual(a.char.seen, ['tune:town']); go('tune:mine'); assert.equal(at(), 'tune:town'); assert.match(a.last('toast')!.text, /ยังไม่เคยไป/);
+  for (const bad of ['tune:nope', '__proto__', null, {}] as any[]) { go(bad); assert.equal(at(), 'tune:town'); }
+  const o = a.stand('tune:town', 'portal'); a.message({ t: 'use', id: o.id }); assert.equal(at(), 'tune:field'); assert.deepEqual(a.char.seen, ['tune:town', 'tune:field']);
+  go('tune:town'); assert.equal(at(), 'tune:town'); assert.ok(R.walkable(content.maps.get('tune:town')!, a.char.x, a.char.y)); go('tune:field'); assert.equal(at(), 'tune:field');
+  a.char.seen!.push('mira:shrine'); go('mira:shrine'); assert.equal(at(), 'tune:field', 'ไม่มีบัตรข้ามไม่ได้'); a.char.bag['tune:copper_card'] = 1; go('mira:shrine'); assert.equal(at(), 'mira:shrine');
+  go('tune:field'); assert.equal(at(), 'tune:field'); slime(w, a); go('tune:town'); assert.equal(at(), 'tune:field', 'ต่อสู้อยู่');
+  const cold = new Content([loadKingdom(`${K}/wintertime`, 'wintertime').bundle!]), c = { map: 'wintertime:town', bag: {}, seen: [...cold.maps.keys()] };
+  assert.equal(R.warpProblem(cold, c, 'wintertime:throne'), 'ต้องเดินไปเอง'); assert.equal(R.warpProblem(cold, c, 'wintertime:dungeon'), null);
+});
+test('เซฟเก่าที่ยังไม่มีรายการแผนที่ที่เคยไป ใช้ต่อได้', () => {
+  const w = world(), a = w.player('old'); a.close(); delete a.char.seen; a.char.map = 'tune:field'; a.char.x = 1; a.char.y = 12; const b = w.player('old'); assert.deepEqual(b.char.seen, ['tune:field']); assert.deepEqual(b.last('me')!.me.seen, ['tune:field']);
+});

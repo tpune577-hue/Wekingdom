@@ -210,7 +210,7 @@ for x, y in ((9, 23), (39, 22), (4, 8), (40, 8), (12, 11)): m.o('gather', '', x,
 m.o('sign', '', 20, 11, text='หลังประตูนี้คือบัลลังก์ของราชาที่หนาวตายพร้อมทหารทั้งกอง อย่าไปคนเดียว')
 m.save(d+'/maps/dungeon.tmj')
 
-m = Hall(24, 22, 'บัลลังก์น้ำแข็ง', dict(ambient='#64789a', haze='#8fdcf4', battleBg='hall.png', levelCap=20), 1)
+m = Hall(24, 22, 'บัลลังก์น้ำแข็ง', dict(ambient='#64789a', haze='#8fdcf4', battleBg='hall.png', levelCap=20, warp=False), 1)
 m.room(3, 4, 20, 15); m.room(9, 16, 14, 20); m.room(10, 6, 13, 20, True); m.put('throne', 11.5, 5); m.o('monster', 'wintertime:king', 12, 8)
 for x, y, n in ((5, 6, 'ipillar'), (18, 6, 'ipillar'), (5, 10, 'ibroken'), (18, 10, 'ipillar'), (5, 14, 'ipillar'), (18, 14, 'ibroken'), (3, 5, 'crystal'), (20, 5, 'crystal'), (8, 4, 'crystal'), (15, 4, 'crystal'), (4, 12, 'bones'), (19, 12, 'bones')): m.put(n, x, y)
 for x, y in ((8, 8), (15, 8), (8, 13), (15, 13), (9, 17), (14, 17)): m.put('icelamp', x, y); cold(m, x, y-1, 4)

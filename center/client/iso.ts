@@ -2,6 +2,7 @@
 import type Phaser from 'phaser';
 import type { Point } from '../core/types.ts';
 import { imageUrl } from './assets.ts';
+import { Glow } from './iso/glow.ts';
 import { LAMPS, Scene } from './iso/scene.js';
 
 const KX = 22.627417, KY = 11.313708, KZ = 27.712813, R2 = Math.SQRT1_2, BIAS = 0.16, GHOST = 0.27, FADE = 3000;
@@ -17,9 +18,11 @@ const canvas = (w: number, h: number) => { const c = document.createElement('can
 export function moodAt(now: number, moods: string[]) { const t = (now / 60_000) % 22, m = t < 10 ? 'morning' : t < 14 ? 'sunset' : 'night'; return moods.includes(m) ? m : moods[0]; }
 
 export class Iso {
-  scene: Scene; meta: Meta; depth: Uint16Array; shine: Uint8Array; ground: Uint8Array | null; mood = ''; from: string | null = null; since = 0; loading = '';
+  glow: Glow; scene: Scene; meta: Meta; depth: Uint16Array; shine: Uint8Array; ground: Uint8Array | null; mood = ''; from: string | null = null; since = 0; loading = '';
   stamps = new WeakMap<Obj, Map<string, { key: string; c: HTMLCanvasElement; x: number; y: number }>>(); second: HTMLCanvasElement | null = null;
-  constructor(scene: Scene, meta: Meta, depth: Uint16Array) { this.scene = scene; this.meta = meta; this.depth = depth; this.shine = bytes(meta.light.data); this.ground = meta.ground ? bytes(meta.ground.data) : null; }
+  constructor(scene: Scene, meta: Meta, depth: Uint16Array) { this.scene = scene; this.meta = meta; this.depth = depth; this.shine = bytes(meta.light.data); this.ground = meta.ground ? bytes(meta.ground.data) : null;
+    this.glow = new Glow(scene.meta, (x, y, near) => x >= 0 && y >= 0 && x < scene.w && y < scene.h && depth[y * scene.w + x] > (near + 1.2 + 60) * 50);
+  }
   static async load(kid: string, map: string, now: number) {
     const url = (f: string) => imageUrl(kid, `iso/${map}/${f}`);
     const [scene, meta, d] = await Promise.all([Scene.load(url), fetch(url('iso.json')).then((r) => r.json() as Promise<Meta>), fetch(url('depth.png')).then((r) => r.blob()).then((b) => createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }))]);
@@ -69,6 +72,7 @@ export class Iso {
       if (!this.second || this.second.width !== w || this.second.height !== h) this.second = canvas(w, h);
       one(this.second.getContext('2d')!, this.mood); g.globalAlpha = u; g.drawImage(this.second, 0, 0); g.globalAlpha = 1; if (u >= 1) this.from = null;
     }
+    g.setTransform(1, 0, 0, 1, -x, -y); this.glow.draw(g, T, lamps, v); g.setTransform(1, 0, 0, 1, 0, 0);
   }
 }
 

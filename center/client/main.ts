@@ -5,6 +5,7 @@ import type { ClientMsg, ServerMsg } from '../core/hub.ts';
 import { loadContent, loadHeroes } from './assets.ts';
 import { Fight } from './fight.ts';
 import { checkGraduation, dialogOpen } from './graduate.ts';
+import { initMini, toggleMap } from './map.ts';
 import { connectWs, type Connect } from './net.ts';
 import { effect, setMuted, muted, sound } from './sound.ts';
 import { S } from './state.ts';
@@ -27,7 +28,7 @@ export async function boot(connect: Connect = connectWs, embedded?: Parameters<t
   let t = 0; addEventListener('resize', () => { clearTimeout(t); t = window.setTimeout(() => { const n = size(); game.scale.setZoom(n.z); game.scale.resize(n.w, n.h); world.zoom = fight.zoom = n.z; ui.clearTags(); if (world.ready) { world.msg = { ...world.msg, ...world.me.tile, players: [...world.others.values()].map((o) => ({ ...o.view, ...o.next, to: null })), battles: [...world.marks.values()], gone: [...world.mons].filter(([, m]) => !m.visible).map(([id]) => id) }; world.build(); } if (S.battle) fight.build(S.battle); }, 150); });
 
   const slot = new URLSearchParams(location.search).get('p') ?? '1', key = `realm:${slot}`, saved = JSON.parse(store.get(key) ?? 'null') as { token: string; name: string; look: number } | null;
-  ui.initChat(); document.getElementById('bagbtn')!.addEventListener('click', ui.toggleBag);
+  ui.initChat(); initMini(world); document.getElementById('bagbtn')!.addEventListener('click', ui.toggleBag);
   const mute = document.getElementById('mute')!, showMute = () => { mute.textContent = muted() ? 'เปิดเสียง' : 'ปิดเสียง'; }; showMute(); mute.addEventListener('click', () => { setMuted(!muted()); showMute(); });
   addEventListener('click', (e) => { if ((e.target as Element).closest?.('button')) sound('sfx/interface/cursor', 0.5); });
   const KEYS: Record<string, string> = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right' };
@@ -35,7 +36,7 @@ export async function boot(connect: Connect = connectWs, embedded?: Parameters<t
     if (e.target instanceof HTMLInputElement) { if (e.key === 'Escape') e.target.blur(); return; }
     if (!document.body.classList.contains('playing') || dialogOpen() || e.ctrlKey || e.metaKey || e.altKey) return;
     if (KEYS[e.code]) { e.preventDefault(); if (!e.repeat) world.key(KEYS[e.code], true); }
-    else if (e.code === 'KeyE') { e.preventDefault(); if (!e.repeat) world.interact(); } else if (e.code === 'KeyI' && !S.battle) ui.toggleBag();
+    else if (e.code === 'KeyE') { e.preventDefault(); if (!e.repeat) world.interact(); } else if (e.code === 'KeyI' && !S.battle) ui.toggleBag(); else if (e.code === 'KeyM' && !e.repeat) toggleMap(world);
     else if (e.key === 'Escape') ui.closePanel(); else if (e.key === 'Enter' && document.activeElement === document.body) { e.preventDefault(); document.getElementById('say')!.focus(); }
   });
   addEventListener('keyup', (e) => { if (KEYS[e.code]) world.key(KEYS[e.code], false); }); addEventListener('blur', () => { world.held = []; });

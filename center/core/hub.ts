@@ -8,6 +8,8 @@ export type Char = {
   bag: Record<string, number>; gear: Partial<Record<'weapon' | 'armor' | 'charm', string>>;
   quests: Record<string, { step: number; n: number }>; done: string[];
   map: string; x: number; y: number; daily: { day: string; k: Record<string, { exp: number; gold: number }> };
+  /** แผนที่ที่เคยไป วาร์ปกลับได้ */
+  seen?: string[];
 };
 export type Plot = { seed: string; owner: string; ownerName: string; at: number; waters: string[] };
 export type Save = { chars: Record<string, Char>; plots: Record<string, Plot>; gathered: Record<string, number> };
@@ -36,7 +38,7 @@ export type ServerMsg =
 export type ClientMsg =
   | { t: 'hello'; token: string; name: string; look: number }
   | { t: 'go'; from: Point; to: Point }
-  | { t: 'use'; id: number; seed?: string } | { t: 'gate'; to: string }
+  | { t: 'use'; id: number; seed?: string } | { t: 'gate' | 'warp'; to: string }
   | { t: 'accept'; quest: string } | { t: 'buy' | 'sell'; npc: string; item: string }
   | { t: 'equip'; item: string } | { t: 'chat'; text: string }
   | { t: 'craft'; station: number; recipe: string } | { t: 'join'; battle: string } | { t: 'command'; round: number; command: Command };
@@ -90,6 +92,7 @@ export class Hub {
     c.name = name;
     const map = this.content.maps.get(c.map);
     if (!map || !R.walkable(map, c.x, c.y)) { const mm = map ?? this.content.maps.get(this.content.bundles[0].kingdom.start)!, s = this.spawn(mm); c.map = mm.id; c.x = s.x; c.y = s.y; }
+    this.visit(c);
     const old = this.live.get(c.id);
     if (old) { old.send({ t: 'error', text: 'ตัวละครนี้ถูกเปิดจากหน้าต่างอื่น', fatal: true }); this.exit(old); }
     const room = [...this.rooms.values()].find((r) => r.b.fighters.some((f) => f.id === c!.id && standing(f)));
@@ -256,6 +259,10 @@ export class Hub {
       if (pass && !c.bag[pass]) return this.toast(p, `ต้องมี${this.content.items.get(pass)?.name}ก่อน`);
       return this.travel(p, k.kingdom.start);
     }
+    if (m.t === 'warp') {
+      const why = R.warpProblem(this.content, c, String(m.to)); if (why) return this.toast(p, why);
+      return this.travel(p, m.to);
+    }
     if (m.t === 'craft') {
       const r = this.content.recipes.get(m.recipe), o = map.objects.find((x) => x.id === m.station);
       if (!r || o?.type !== 'station' || o.name !== r.station || kingdomOf(r.id) !== kingdomOf(map.id) || !R.near(o, this.where(p), 2) || !this.canCraft(c, r)) return;
@@ -274,10 +281,12 @@ export class Hub {
     if (m.t === 'use') { const o = map.objects.find((x) => x.id === m.id); if (o) this.use(p, map, o, m.seed); }
   }
   private canOffer(c: Char, q: Quest) { return !c.quests[q.id] && !c.done.includes(q.id) && R.requires(q).every((r) => c.done.includes(r)); }
+  /** จำว่าเคยมาแผนที่นี้ */
+  private visit(c: Char) { c.seen = [...new Set([...(c.seen ?? []), c.map])].filter((m) => this.content.maps.has(m)); }
   private travel(p: Live, to: string, spawn?: unknown) {
     const next = this.content.maps.get(to); if (!next) return this.toast(p, 'ปลายทางยังไม่เปิด');
     const c = p.char; this.stop(p); this.cast(c.map, { t: 'leave', id: c.id }, c.id);
-    const s = this.spawn(next, spawn); c.map = to; c.x = s.x; c.y = s.y;
+    const s = this.spawn(next, spawn); c.map = to; c.x = s.x; c.y = s.y; this.visit(c);
     this.sendMap(p); this.cast(to, { t: 'join', p: this.view(p) }, c.id); this.progress(p, { type: 'visit', id: to }); this.me(p);
   }
   private use(p: Live, map: GameMap, o: MapObject, seed?: string) {
