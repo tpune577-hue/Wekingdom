@@ -21,6 +21,8 @@
  {"id": "fx/attack/gunshot", "name": "Gunshot", "file": "fx/attack/gunshot.png", "w": 128, "h": 128, "frames": 16, "ms": 42},
  {"id": "fx/attack/samurai-slash", "name": "Samurai Slash", "file": "fx/attack/samurai-slash.png", "w": 128, "h": 128, "frames": 16, "ms": 42},
  {"id": "fx/attack/sword-slash", "name": "Sword Slash", "file": "fx/attack/sword-slash.png", "w": 128, "h": 128, "frames": 16, "ms": 42},
+ {"id": "fx/ice/freeze", "name": "Freeze", "file": "fx/ice/freeze.png", "w": 96, "h": 80, "frames": 32, "ms": 33, "foot": 68},
+ {"id": "fx/ice/shatter", "name": "Ice Shatter", "file": "fx/ice/shatter.png", "w": 160, "h": 112, "frames": 45, "ms": 33, "foot": 96},
  {"id": "fx/ui/badge-stamp", "name": "Badge Stamp", "file": "fx/ui/badge-stamp.png", "w": 128, "h": 128, "frames": 16, "ms": 42},
  {"id": "fx/ui/charge-fill", "name": "Charge Fill", "file": "fx/ui/charge-fill.png", "w": 128, "h": 128, "frames": 16, "ms": 42},
  {"id": "fx/ui/coin-collect", "name": "Coin Collect", "file": "fx/ui/coin-collect.png", "w": 128, "h": 128, "frames": 16, "ms": 42},

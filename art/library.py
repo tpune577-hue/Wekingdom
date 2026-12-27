@@ -1,5 +1,6 @@
 """สร้าง library/ ใหม่ทั้งชุดจาก OpenGameKit (MIT)
-ใช้: python3 art/library.py <โฟลเดอร์ OpenGameKit ที่ clone มา>   (ต้องมี Node 22.12+, numpy, Pillow)"""
+ใช้: python3 art/library.py <โฟลเดอร์ OpenGameKit ที่ clone มา>   (ต้องมี Node 22.12+, numpy, Pillow)
+เสร็จแล้วรัน art/make.py lpc.py และ node art/pixelfx.mjs ต่อ เพราะสคริปต์นี้ล้าง fx/ และ catalog.json"""
 import json, os, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np

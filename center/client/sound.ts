@@ -15,14 +15,16 @@ export function sound(id: string, volume = 1) {
   void b.then((buf) => { if (!buf || mute || performance.now() - now > 1500) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = buf; g.gain.value = volume; s.connect(g).connect(to); s.start(); });
 }
 
-type Fx = { id: string; w: number; h: number; frames: number; ms: number };
+type Fx = { id: string; w: number; h: number; frames: number; ms: number; foot?: number };
 let list: Promise<Map<string, Fx>> | null = null; const loads = new Map<string, Promise<string | null>>();
+/** ระดับพื้นในเฟรม (0-1) ของเอฟเฟกต์ที่ยืนบนพื้น */
+const feet = new Map<string, number>();
 const sheet = (scene: Phaser.Scene, id: string) => {
   let p = loads.get(id); if (p) return p;
   list ??= fetch('/library/catalog.json').then((r) => (r.ok ? r.json() : [])).catch(() => []).then((a: Fx[]) => new Map(a.map((x) => [x.id, x])));
   p = list.then((m) => new Promise<string | null>((ok) => {
     const f = m.get(id), im = new Image(); if (!f?.frames || !id.startsWith('fx/')) return ok(null);
-    im.onerror = () => ok(null); im.onload = () => { const key = `lib/${id}`; scene.textures.addSpriteSheet(key, im, { frameWidth: f.w, frameHeight: f.h }); scene.anims.create({ key, frames: scene.anims.generateFrameNumbers(key, { start: 0, end: f.frames - 1 }), frameRate: 1000 / f.ms }); ok(key); };
+    im.onerror = () => ok(null); im.onload = () => { const key = `lib/${id}`; scene.textures.addSpriteSheet(key, im, { frameWidth: f.w, frameHeight: f.h }); scene.anims.create({ key, frames: scene.anims.generateFrameNumbers(key, { start: 0, end: f.frames - 1 }), frameRate: 1000 / f.ms }); feet.set(id, f.foot === undefined ? 0.5 : f.foot / f.h); ok(key); };
     im.src = `/library/${id}.png`;
   }));
   loads.set(id, p); return p;
@@ -32,4 +34,9 @@ export const preload = (scene: Phaser.Scene, ids: (string | undefined)[]) => { f
 export function effect(scene: Phaser.Scene, id: string, x: number, y: number, o: { scale?: number; flip?: boolean; depth?: number } = {}) {
   const t = performance.now();
   void sheet(scene, id).then((key) => { if (!key || performance.now() - t > 400 || !scene.scene.isActive()) return; const s = scene.add.sprite(x, y, key).setScale(o.scale ?? 1).setFlipX(!!o.flip).setDepth(o.depth ?? 5000).play(key); s.once('animationcomplete', () => s.destroy()); });
+}
+/** เอฟเฟกต์ที่ยืนบนพื้น (x, y = เท้า) และค้างเฟรมสุดท้ายไว้ ผู้เรียกลบเอง คืน null ถ้าไม่มีภาพ */
+export async function stand(scene: Phaser.Scene, id: string, x: number, y: number, o: { scale: number; depth: number; from?: number }) {
+  const key = await sheet(scene, id); if (!key || !scene.scene.isActive()) return null;
+  return scene.add.sprite(x, y, key).setOrigin(0.5, feet.get(id) ?? 0.5).setScale(o.scale).setDepth(o.depth).play({ key, startFrame: o.from ?? 0 });
 }

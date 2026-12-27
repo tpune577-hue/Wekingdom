@@ -149,7 +149,7 @@ def publish():
 <p><a href="/">กลับเข้าเกม</a></p><h1>เครดิตภาพและเสียง</h1>
 <h2>ตัวละครและมอนสเตอร์</h2><p>มาจากชุด Liberated Pixel Cup (LPC) และ OpenGameArt.org เราเลือกชิ้นมาประกอบ ปรับสี และจัดเรียงเฟรมใหม่ ภาพที่ประกอบแล้วแจกต่อภายใต้ <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA 3.0</a> ส่วนชิ้นต้นฉบับใช้สัญญาตามรายการด้านล่าง</p>
 <p>สัญญา: <a href="https://creativecommons.org/licenses/by/3.0/">CC-BY 3.0</a> <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY 4.0</a> <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA 3.0</a> <a href="https://static.opengameart.org/OGA-BY-3.0.txt">OGA-BY 3.0</a> <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL 3.0</a></p><ul>{rows}</ul>
-<h2>เอฟเฟกต์ เสียง อาวุธ และชุดพื้นในคลัง</h2><p><a href="https://github.com/selimagirel/OpenGameKit">OpenGameKit</a> © 2026 Selim.py สัญญา MIT</p></html>
+<h2>เอฟเฟกต์ เสียง อาวุธ และชุดพื้นในคลัง</h2><p><a href="https://github.com/selimagirel/OpenGameKit">OpenGameKit</a> © 2026 Selim.py สัญญา MIT</p><p>เอฟเฟกต์น้ำแข็ง <a href="https://github.com/patch-gg/pixelfx">pixelfx</a> © 2026 Patch และ Hugo Duprez สัญญา <a href="LICENSE-pixelfx.md">MIT</a></p></html>
 """)
     head = '# ที่มาของภาพ\n\nแผนที่ ฉาก และของตกแต่งวาดด้วยสคริปต์ใน `art/` ของโปรเจกต์นี้'
     note = {'tune': ' โทนภาพได้แรงบันดาลใจจาก https://github.com/xikhar/pixelcore (ไม่ได้คัดลอกโค้ดหรือภาพมา)', 'mira': ' โทนภาพได้แรงบันดาลใจจาก https://github.com/xikhar/pixelcore (ไม่ได้คัดลอกโค้ดหรือภาพมา)', 'wintertime': ''}

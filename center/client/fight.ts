@@ -1,11 +1,12 @@
 import Phaser from 'phaser';
 import type { Battle, BattleEvent, Fighter } from '../core/battle.ts';
-import { effect, preload, sound } from './sound.ts';
+import { effect, preload, sound, stand } from './sound.ts';
 import { Snow } from './snow.ts';
 import { S } from './state.ts';
 import * as ui from './ui.ts';
 
 /** ท่าของผู้เล่น: เสียงตอนออกท่า และเอฟเฟกต์ที่เป้าหมาย */
+const ICE = 'fx/ice/freeze', SHATTER = 'fx/ice/shatter';
 const ACT: Record<string, { sound: string; fx?: string; self?: string }> = {
   โจมตี: { sound: 'sfx/combat/moonblade', fx: 'fx/attack/sword-slash' }, ฟันหนัก: { sound: 'sfx/combat/heavy-crit', fx: 'fx/attack/samurai-slash' }, แสงเยียวยา: { sound: 'sfx/player/heart-bloom', fx: 'fx/astral/lotus-pulse' },
   เยือกแข็ง: { sound: 'sfx/magic/ice-lance', fx: 'fx/astral/glacial-spire' },
@@ -14,7 +15,7 @@ const ACT: Record<string, { sound: string; fx?: string; self?: string }> = {
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** ฉากต่อสู้ด้านข้าง: เล่นผลที่ hub คำนวณมาแล้ว ไม่ตัดสินอะไรเอง */
 export class Fight extends Phaser.Scene {
-  sprites = new Map<string, Phaser.GameObjects.Sprite>(); hp = new Map<string, number>(); shown: Fighter[] = []; zoom = 2; queue: Promise<void> = Promise.resolve(); act = { foe: false, fx: '' }; busy = 0; run = 0; snow: Snow | null = null; ice = new Map<string, Phaser.GameObjects.Graphics>();
+  sprites = new Map<string, Phaser.GameObjects.Sprite>(); hp = new Map<string, number>(); shown: Fighter[] = []; zoom = 2; queue: Promise<void> = Promise.resolve(); act = { foe: false, fx: '' }; busy = 0; run = 0; snow: Snow | null = null; ice = new Map<string, Phaser.GameObjects.Container>();
   constructor() { super('fight'); }
   open(b: Battle) {
     const fresh = !this.shown.length; S.battle = b;
@@ -29,7 +30,7 @@ export class Fight extends Phaser.Scene {
     if (this.textures.exists(key)) this.add.image(W / 2, H * 0.5, key).setScale(Math.max(1, Math.ceil(Math.max(W / 800, (H * 0.8) / 450)))).setOrigin(0.5, 0.56);
     this.snow = m.props.weather === 'snow' ? new Snow(this, 60) : null;
     this.layout(); for (const f of b.fighters) if (f.frozen && f.hp > 0) this.freeze(f.id, true);
-    preload(this, [...Object.values(ACT).flatMap((a) => [a.fx, a.self]), ...this.shown.map((f) => f.monster && S.content.monsters.get(f.monster)?.fx || undefined)]);
+    preload(this, [ICE, SHATTER, ...Object.values(ACT).flatMap((a) => [a.fx, a.self]), ...this.shown.map((f) => f.monster && S.content.monsters.get(f.monster)?.fx || undefined)]);
   }
   /** ภาพโจมตีขยายเท่าตัวละคร ส่วนวงเวทใหญ่อยู่แล้ว */
   fx(id: string, s: Phaser.GameObjects.Sprite) { effect(this, id, s.x, s.y - Math.min(s.displayHeight, 128) / 2, { scale: id.startsWith('fx/attack/') ? 2 : 1, flip: this.act.foe }); }
@@ -71,17 +72,18 @@ export class Fight extends Phaser.Scene {
     const g = c.getContext('2d')!; g.drawImage(f.source.image as CanvasImageSource, f.cutX, f.cutY, f.width, f.height, 0, 0, f.width, f.height); const d = g.getImageData(0, 0, f.width, f.height).data; let i = 3; while (i < d.length && !d[i]) i += 4;
     const v = Math.max(60, (f.height - Math.floor(i / 4 / f.width)) * s.scaleY + 6); this.tops.set(k, v); return v;
   }
-  /** ผลึกน้ำแข็งครอบตัวที่โดนแช่ */
+  /** น้ำแข็งเกาะตัวที่โดนแช่ ขนาดตามตัว (ก้อนในภาพสูง 52 กว้าง 34) */
   freeze(id: string, on: boolean) {
     this.ice.get(id)?.destroy(); this.ice.delete(id); const s = this.sprites.get(id); if (!s) return;
     if (!on) { s.clearTint(); s.anims.resume(); return; }
-    s.setTint(0x9fd4ee); s.anims.pause();
-    const boss = this.shown.find((f) => f.id === id)?.boss, w = boss ? 92 : 46, t = boss ? 150 : 78, g = this.add.graphics({ x: s.x, y: s.y }).setDepth(s.depth + 1);
-    for (const [x, k, c] of [[-0.8, 0.5, 0x7fb6d6], [0.75, 0.62, 0x6aa3c8], [-0.3, 0.85, 0xa9d8ec], [0.3, 1, 0x8cc3e0]] as const) {
-      const cx = Math.round((x * w) / 2) * 2, h = Math.round((t * k) / 2) * 2, r = Math.round(w * 0.2) * 2;
-      g.fillStyle(c, 0.55).fillPoints([[-r, 0], [-r, -h * 0.6], [0, -h], [r, -h * 0.6], [r, 0]].map(([dx, y]) => new Phaser.Math.Vector2(cx + dx, y)), true); g.fillStyle(0xe8f7ff, 0.75).fillRect(cx - r + 2, Math.round(-h * 0.6), 2, Math.round(h * 0.4));
-    }
-    this.ice.set(id, g);
+    s.setTint(0x9fd4ee); s.anims.pause(); const hold = this.add.container().setData('at', this.time.now); this.ice.set(id, hold);
+    void stand(this, ICE, s.x, s.y + 4, { scale: this.iceScale(s), depth: s.depth + 1 }).then((ice) => { if (!ice) return; if (this.ice.get(id) !== hold) { ice.destroy(); return; } hold.once('destroy', () => ice.destroy()); });
+  }
+  iceScale(s: Phaser.GameObjects.Sprite) { const h = this.top(s) / 50; return Math.min(4, Math.max(1.5, Math.round(Math.max(h, Math.min(s.displayWidth / 40, h * 1.3)) * this.zoom) / this.zoom)); }
+  /** น้ำแข็งร้าว 0.32 วินาทีแล้วแตก now = แตกทันที */
+  shatter(id: string, now = false) {
+    const s = this.sprites.get(id); if (!s || !this.ice.has(id)) return; const old = this.ice.get(id)!;
+    void stand(this, SHATTER, s.x, s.y + 4, { scale: this.iceScale(s), depth: s.depth + 2, from: now ? 10 : 0 }).then((x) => { if (!x) return; if (this.ice.get(id) === old) { old.destroy(); this.ice.set(id, this.add.container()); } x.once('animationcomplete', () => x.destroy()); });
   }
   play(events: BattleEvent[], b: Battle) {
     S.battle = b; this.busy++; ui.newRound(); const run = this.run; ui.battleUi(b, true); const after = structuredClone(b);
@@ -98,8 +100,8 @@ export class Fight extends Phaser.Scene {
     else if (e.t === 'hit') { const a = at(e.target); this.hp.set(e.target, e.hp); if (!a) return; ui.floater(a.x, a.y, `${e.amount}${e.blocked ? ' กัน' : ''}`, this.shown.find((f) => f.id === e.target)?.side === 'party' ? 'hurt' : ''); if (this.act.fx) this.fx(this.act.fx, a.s); sound(this.act.foe ? 'sfx/player/player-hit' : 'sfx/combat/ground-slam', 0.6); a.s.setTint(0xffc27a); setTimeout(() => { if (!a.s.active) return; if (this.ice.has(e.target)) a.s.setTint(0x9fd4ee); else a.s.clearTint(); }, 130); this.cameras.main.shake(90, 0.003); await wait(430); }
     else if (e.t === 'heal') { const a = at(e.target); this.hp.set(e.target, e.hp); if (a) { ui.floater(a.x, a.y, `+${e.amount}`, 'heal'); if (this.act.fx) this.fx(this.act.fx, a.s); } await wait(430); }
     else if (e.t === 'freeze') { const a = at(e.target); if (!a) return; if (e.resisted) ui.floater(a.x, a.y - 30, 'ต้านน้ำแข็ง', 'word'); else { await wait(120); this.freeze(e.target, true); ui.floater(a.x, a.y - 30, 'แช่แข็ง', 'word'); } await wait(180); }
-    else if (e.t === 'thaw') { const a = at(e.who); if (!a) return; sound('sfx/destruction/prism-break', 0.7); ui.floater(a.x, a.y + 14, 'ขยับไม่ได้', 'word'); await wait(320); this.freeze(e.who, false); await wait(160); }
-    else if (e.t === 'ko') { const a = at(e.target); if (this.ice.has(e.target)) this.freeze(e.target, false); sound(this.act.foe ? 'sfx/player/knockout' : 'sfx/creatures/enemy-pop', 0.8); const f = this.shown.find((f) => f.id === e.target); if (f?.side === 'party') { this.pose(f, 'down'); await wait(560); } else if (a) { this.tweens.add({ targets: a.s, alpha: 0, duration: 260 }); await wait(280); } }
+    else if (e.t === 'thaw') { const a = at(e.who); if (!a) return; const age = this.time.now - (this.ice.get(e.who)?.getData('at') ?? -1e9); if (age < 900) await wait(900 - age); ui.floater(a.x, a.y + 14, 'ขยับไม่ได้', 'word'); this.shatter(e.who); await wait(320); sound('sfx/destruction/prism-break', 0.7); this.freeze(e.who, false); await wait(160); }
+    else if (e.t === 'ko') { const a = at(e.target); if (this.ice.has(e.target)) { this.shatter(e.target, true); this.freeze(e.target, false); } sound(this.act.foe ? 'sfx/player/knockout' : 'sfx/creatures/enemy-pop', 0.8); const f = this.shown.find((f) => f.id === e.target); if (f?.side === 'party') { this.pose(f, 'down'); await wait(560); } else if (a) { this.tweens.add({ targets: a.s, alpha: 0, duration: 260 }); await wait(280); } }
     else if (e.t === 'flee') { const a = at(e.who); if (a) this.tweens.add({ targets: a.s, x: a.s.x - 90, alpha: 0, duration: 300 }); await wait(320); }
     else if (e.t === 'phase') { sound('sfx/creatures/boss-roar'); ui.toast(e.text); this.cameras.main.shake(260, 0.006); await wait(800); }
     else if (e.t === 'summon') { this.shown.push(e.fighter); this.layout(); await wait(350); }

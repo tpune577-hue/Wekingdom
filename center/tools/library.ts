@@ -62,7 +62,7 @@ export function add(id: string, dir: string): string[] {
   } else if (id.startsWith('tiles/')) { tiles(id); out.push(`เปิดใน Tiled ด้วย tilesets/${name}.tsj`); }
   else if (id.startsWith('people/')) { put(a.file, `images/${name}.png`); out.push(`ใส่ "sprite": "${name}.png" ให้คนใน npcs/*.json`); }
   else { put(a.file, `images/${name}.png`); out.push(`ใส่ "sprite": "${name}.png", "frame": ${a.w}${a.anim ? `, "anim": ${JSON.stringify(a.anim)}` : ''} ให้มอนสเตอร์ใน monsters/*.json`); }
-  const credit = join(dir, 'CREDITS.md'), old = existsSync(credit) ? readFileSync(credit, 'utf8') : '# ที่มาของภาพ\n', line = /^(people|monsters)\//.test(id) ? `- \`${id}\` จาก Liberated Pixel Cup และ OpenGameArt.org สัญญา CC-BY-SA 3.0 รายชื่อผู้วาด https://wekingdom.onrender.com/library/credits.html\n` : `- \`${id}\` จาก OpenGameKit © 2026 Selim.py สัญญา MIT (https://github.com/selimagirel/OpenGameKit)\n`;
+  const credit = join(dir, 'CREDITS.md'), old = existsSync(credit) ? readFileSync(credit, 'utf8') : '# ที่มาของภาพ\n', line = /^(people|monsters)\//.test(id) ? `- \`${id}\` จาก Liberated Pixel Cup และ OpenGameArt.org สัญญา CC-BY-SA 3.0 รายชื่อผู้วาด https://wekingdom.onrender.com/library/credits.html\n` : id.startsWith('fx/ice/') ? `- \`${id}\` จาก pixelfx © 2026 Patch และ Hugo Duprez สัญญา MIT (https://github.com/patch-gg/pixelfx)\n` : `- \`${id}\` จาก OpenGameKit © 2026 Selim.py สัญญา MIT (https://github.com/selimagirel/OpenGameKit)\n`;
   if (!old.includes(line)) { writeFileSync(credit, `${old.replace(/\n*$/, '\n')}${/^- `/m.test(old) ? '' : '\n'}${line}`); out.push('จดที่มาใน CREDITS.md แล้ว'); }
   return out;
 }
