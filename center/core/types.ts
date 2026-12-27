@@ -46,9 +46,10 @@ export type GameMap = {
   blocked: number[]; // 1 = เดินผ่านไม่ได้
   objects: MapObject[]; props: Record<string, string | number | boolean>;
   tiled: any;
+  iso?: boolean; // มีฉากมุมเฉียงใน iso/<ชื่อแผนที่>/
 };
 export type Bundle = {
-  kingdom: Kingdom; hash: string; images: string[];
+  kingdom: Kingdom; hash: string; images: string[]; scenes?: string[]; // scenes = ไฟล์ของฉากมุมเฉียง โหลดเมื่อเข้าแผนที่
   items: Item[]; monsters: Monster[]; npcs: Npc[]; quests: Quest[]; maps: GameMap[]; recipes?: Recipe[];
 };
 

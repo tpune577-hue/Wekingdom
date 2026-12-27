@@ -1,0 +1,13 @@
+--- a/pvwater.py
++++ b/pvwater.py
+@@ -37,8 +37,8 @@
+ # ------------------------------------------------------------------ colours
+ # bed: 0 shallow .. 7 deep, then the dark foot of a wave on the deepest water; marks: MID BRIGHT AQUA PALE WHITE; first in the sun, then in the shade
+ TONES = dict(
+-    day=dict(lit=('#a9edd3 #84e0c7 #64d2c0 #4dc2bb #3cb0b8 #339db6 #2e8ab2 #2b79ab #22669a', '#7ad6d3 #cdf5ec #a4e6da #d5f5ea #fbfffa'),
+-             shade=('#6cb4af #56a4a7 #4494a1 #37849a #2e7493 #28668b #245982 #204d79 #1a416c', '#5796b0 #8cc3cf #79b6bd #a6d1d6 #cce5ea'),
++    day=dict(lit=('#bfe3f0 #9fd0e6 #82bcdb #69a8cf #5595c3 #4583b5 #3a73a7 #316598 #285687', '#93c8e2 #d6eff8 #b0dcee #dcf1fa #fbfeff'),
++             shade=('#7ea6c8 #6a94bb #5883ae #4a74a1 #3f6695 #365989 #2f4d7c #28426f #203760', '#5796b0 #8cc3cf #79b6bd #a6d1d6 #cce5ea'),
+              fall='#2b7793 #4a9fb6 #7cc4d1 #b0e0e4 #dcf4f3 #ffffff', wet=(.70, .76, .84), dim=('#27375f', .30), warm=('#fff0b4', .44)),
+     sunset=dict(lit=('#f3cdbd #e9b7b5 #d8a5b6 #c196ba #a78abc #8f7fba #7d77b6 #6d6eb0 #5f62a6', '#efc0b8 #ffe3c4 #ecc6c6 #ffe6d6 #fff8ea'),
+                 shade=('#b79acb #a48cc6 #9280bf #8076b8 #706cb0 #6263a8 #565aa0 #4c5298 #434a8e', '#ab94cc #d9bcdc #b6a0d0 #dfc7de #f2e1ea'),

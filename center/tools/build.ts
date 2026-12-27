@@ -6,7 +6,7 @@ const r = await build({ entryPoints: { main: join(root, demo ? 'client/demo.ts' 
 if (!demo) { copyFileSync(join(root, 'client/index.html'), join(out, 'index.html')); console.log('build เสร็จ → dist/'); }
 else {
   const text = (x: string) => r.outputFiles!.find((f) => f.path.endsWith(x))!.text, idx = JSON.parse(readFileSync(join(root, 'content/index.json'), 'utf8')), images: Record<string, string> = {};
-  const bundles = idx.kingdoms.map((k: { id: string }) => { const b = JSON.parse(readFileSync(join(root, 'content', k.id, 'bundle.json'), 'utf8')); for (const f of b.images) images[`${k.id}/${f}`] = `data:image/png;base64,${readFileSync(join(root, 'content', k.id, f)).toString('base64')}`; return b; });
+  const bundles = idx.kingdoms.map((k: { id: string }) => { const b = JSON.parse(readFileSync(join(root, 'content', k.id, 'bundle.json'), 'utf8')); for (const f of [...b.images, ...(b.scenes ?? [])]) images[`${k.id}/${f}`] = `data:${({ json: 'application/json', webp: 'image/webp' } as Record<string, string>)[f.split('.').pop()!] ?? 'image/png'};base64,${readFileSync(join(root, 'content', k.id, f)).toString('base64')}`; return b; });
   const html = readFileSync(join(root, 'client/index.html'), 'utf8')
     .replace('<link rel="stylesheet" href="main.css">', () => `<style>${text('.css')}</style>`)
     .replace('<script type="module" src="main.js"></script>', () => `<script type="application/json" id="content">${JSON.stringify({ bundles, images }).replaceAll('<', '\\u003c')}</script>\n<script type="module">${text('.js').replaceAll('</script', '<\\/script')}</script>`);

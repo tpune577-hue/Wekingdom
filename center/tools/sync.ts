@@ -23,7 +23,7 @@ export function sync(root = ROOT, log = console.log): Status[] {
       const r = loadKingdom(dir, k.id); errors = r.errors; warnings = r.warnings;
       if (r.bundle && r.bundle.hash !== old?.hash) {
         const tmp = join(content, `.${k.id}.tmp`); rmSync(tmp, { recursive: true, force: true });
-        for (const f of r.bundle.images) { mkdirSync(dirname(join(tmp, f)), { recursive: true }); cpSync(join(dir, f), join(tmp, f)); }
+        for (const f of [...r.bundle.images, ...(r.bundle.scenes ?? [])]) { mkdirSync(dirname(join(tmp, f)), { recursive: true }); cpSync(join(dir, f), join(tmp, f)); }
         writeFileSync(join(tmp, 'bundle.json'), JSON.stringify(r.bundle));
         rmSync(join(content, k.id), { recursive: true, force: true }); renameSync(tmp, join(content, k.id));
         hash = r.bundle.hash;

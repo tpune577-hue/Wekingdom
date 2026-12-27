@@ -59,8 +59,8 @@ for (const s of ['SIGINT', 'SIGTERM'] as const) process.on(s, async () => {
 });
 
 // ---- เว็บ ----
-const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.wav': 'audio/wav', '.md': 'text/plain; charset=utf-8' };
-const PACKED = new Set(['.png', '.wav']);
+const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.wav': 'audio/wav', '.md': 'text/plain; charset=utf-8' };
+const PACKED = new Set(['.png', '.webp', '.wav']);
 type Cached = { stamp: number; body: Buffer; gz: Buffer | null; etag: string };
 const cache = new Map<string, Cached>();
 function file(p: string): Cached {

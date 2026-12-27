@@ -73,35 +73,46 @@ export const walkable = (m: GameMap, x: number, y: number) =>
   Number.isInteger(x) && Number.isInteger(y) && x >= 0 && y >= 0 && x < m.w && y < m.h && !m.blocked[y * m.w + x];
 export const near = (a: Point, b: Point, r = 1) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) <= r;
 
-/** เส้นทางสั้นสุดแบบ 4 ทิศ ไม่รวมจุดเริ่ม; [] = อยู่ที่นั่นแล้ว, null = ไปไม่ได้ */
+/** ความยาวของการเดินหนึ่งก้าว แนวทแยงยาวกว่า */
+export const stepLen = (a: Point, b: Point) => (a.x !== b.x && a.y !== b.y ? Math.SQRT2 : 1);
+export const pathLen = (from: Point, path: Point[]) => path.reduce((n, p, i) => n + stepLen(i ? path[i - 1] : from, p), 0);
+/** อยู่ช่องไหนเมื่อเดินตาม path มาแล้ว dist ช่อง (ปัดไปช่องที่ใกล้กว่า) */
+export function along(from: Point, path: Point[], dist: number): Point {
+  let at = from;
+  for (const p of path) { const d = stepLen(at, p); if (dist < d / 2) break; dist -= d; at = p; }
+  return at;
+}
+
+const AROUND = [[1, 0, 5], [-1, 0, 5], [0, 1, 5], [0, -1, 5], [1, 1, 7], [1, -1, 7], [-1, 1, 7], [-1, -1, 7]] as const; // ทแยง 7/5 ≈ √2
+/** เส้นทางสั้นสุดแบบ 8 ทิศ ไม่ตัดมุมสิ่งกีดขวาง ไม่รวมจุดเริ่ม; [] = อยู่ที่นั่นแล้ว, null = ไปไม่ได้ */
 export function findPath(m: GameMap, from: Point, to: Point): Point[] | null {
   if (!walkable(m, from.x, from.y) || !walkable(m, to.x, to.y)) return null;
   const start = from.y * m.w + from.x, goal = to.y * m.w + to.x;
   if (start === goal) return [];
-  const prev = new Int32Array(m.w * m.h).fill(-1); prev[goal] = goal;
-  const queue = [goal];
-  for (let i = 0; i < queue.length; i++) {
-    const c = queue[i], cx = c % m.w, cy = (c / m.w) | 0;
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const x = cx + dx, y = cy + dy, n = y * m.w + x;
-      if (!walkable(m, x, y) || prev[n] !== -1) continue;
-      prev[n] = c;
-      if (n === start) {
-        const path: Point[] = [];
-        for (let p = c; ; p = prev[p]) { path.push({ x: p % m.w, y: (p / m.w) | 0 }); if (p === goal) return path; }
+  const prev = new Int32Array(m.w * m.h).fill(-1), cost = new Int32Array(m.w * m.h).fill(1 << 30), ring: number[][] = Array.from({ length: 8 }, () => []);
+  prev[goal] = goal; cost[goal] = 0; ring[0].push(goal);
+  for (let d = 0, left = 1; left > 0; d++) { // คิวแยกตามระยะ: ก้าวยาวสุดคือ 7 จึงใช้ 8 ถังวน
+    const bucket = ring[d % 8]; ring[d % 8] = []; left -= bucket.length;
+    for (const c of bucket) {
+      if (cost[c] !== d) continue;
+      if (c === start) { const path: Point[] = []; for (let p = prev[c]; ; p = prev[p]) { path.push({ x: p % m.w, y: (p / m.w) | 0 }); if (p === goal) return path; } }
+      const cx = c % m.w, cy = (c / m.w) | 0;
+      for (const [dx, dy, e] of AROUND) {
+        const x = cx + dx, y = cy + dy, n = y * m.w + x;
+        if (!walkable(m, x, y) || cost[n] <= d + e || (dx && dy && !(walkable(m, cx + dx, cy) && walkable(m, cx, cy + dy)))) continue;
+        cost[n] = d + e; prev[n] = c; ring[(d + e) % 8].push(n); left++;
       }
-      queue.push(n);
     }
   }
   return null;
 }
-/** ช่องเดินได้ที่อยู่ติดเป้าหมาย และใกล้ผู้เล่นที่สุด */
+/** ช่องเดินได้ที่อยู่ติดเป้าหมาย และเดินไปใกล้ที่สุด */
 export function pathBeside(m: GameMap, from: Point, target: Point): Point[] | null {
   if (near(from, target)) return [];
-  let best: Point[] | null = null;
+  let best: Point[] | null = null, len = Infinity;
   for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-    const p = findPath(m, from, { x: target.x + dx, y: target.y + dy });
-    if (p && (!best || p.length < best.length)) best = p;
+    const p = findPath(m, from, { x: target.x + dx, y: target.y + dy }); if (!p) continue;
+    const l = pathLen(from, p); if (l < len) { best = p; len = l; }
   }
   return best;
 }

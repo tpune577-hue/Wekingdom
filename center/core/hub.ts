@@ -119,9 +119,7 @@ export class Hub {
   private map(p: Live) { return this.content.maps.get(p.char.map)!; }
   /** ตำแหน่งจริงตอนนี้ คิดจากเวลาที่เริ่มเดิน ไม่ต้องรับพิกัดทุกเฟรม */
   private where(p: Live): Point {
-    if (!p.path.length) return { x: p.char.x, y: p.char.y };
-    const i = Math.min(p.path.length, Math.floor(((this.now() - p.since) / 1000) * R.WALK_SPEED + 0.5));
-    return i ? p.path[i - 1] : { x: p.char.x, y: p.char.y };
+    return R.along({ x: p.char.x, y: p.char.y }, p.path, ((this.now() - p.since) / 1000) * R.WALK_SPEED);
   }
   private stop(p: Live) { const at = this.where(p); p.char.x = at.x; p.char.y = at.y; p.path = []; return at; }
   private view(p: Live): PlayerView { const at = this.where(p); return { id: p.char.id, name: p.char.name, look: p.char.look, level: p.char.level, ...at, to: p.path.at(-1) ?? null, battle: p.battle }; }
