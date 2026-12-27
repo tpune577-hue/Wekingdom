@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import './style.css';
+import './frames.css';
 import type { ClientMsg, ServerMsg } from '../core/hub.ts';
 import { loadContent, loadHeroes } from './assets.ts';
 import { Fight } from './fight.ts';

@@ -1,0 +1,24 @@
+/* กรอบพิกเซล: ภาพจาก art/ui.py ขยาย 2 เท่า ตัวหนังสือยังเป็น DOM */
+:root{--wood:url("assets/ui/wood.png") 0 0/128px}
+#panel,#battle,dialog{border:16px solid;border-image:url("assets/ui/panel.png") 8/16px stretch;background:var(--wood);background-clip:border-box;image-rendering:pixelated}
+#panel{width:min(410px,calc(100vw - 24px));clip-path:polygon(4px 0,calc(100% - 4px) 0,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0 calc(100% - 4px),0 4px)}
+#panel header{padding:0 0 6px 6px;border-bottom:2px solid #5f3f1a}#panel h2{color:var(--lamp)}#panel .body{padding:12px 6px 4px}
+#status,#toasts div,.tag.hint{border:10px solid;border-image:url("assets/ui/chip.png") 5/10px stretch;background:var(--wood);background-clip:border-box;image-rendering:pixelated}
+#status{padding:1px 4px}#toasts div{padding:0 8px}#toasts .good{border-color:transparent;color:var(--lamp)}.tag.hint{padding:0 2px;margin-top:-8px}
+button,.btn,#login a.primary{border:10px solid;border-image:url("assets/ui/button.png") 5 fill/10px stretch;background:none;padding:0 6px;min-height:40px;color:#f3e6c6;image-rendering:pixelated}
+button.primary,#login a.primary{border-image-source:url("assets/ui/button-gold.png");background:none;color:#241703}
+button:hover:not(:disabled),.btn:hover,#login a.primary:hover{background:none;filter:brightness(1.14)}button.primary:hover:not(:disabled){background:none}
+button:active:not(:disabled){translate:0 2px;filter:brightness(.92)}button:disabled{opacity:.5;filter:saturate(.5)}
+.targets button{min-height:36px;padding:0 4px}.targets [aria-pressed=true]{border-image-source:url("assets/ui/button-on.png");color:#fff}
+.x{border:0;border-image:none;min-height:38px}
+.look{padding:0}.look[aria-pressed=true]{border-image-source:url("assets/ui/button-on.png");background:none}
+input,dialog textarea{border:6px solid;border-image:url("assets/ui/slot.png") 3 fill/6px stretch;background:none;padding:4px 7px}#say{background:none}
+.item{grid-template-columns:40px 1fr auto}.item.realm{grid-template-columns:1fr auto}.item .icon{box-sizing:content-box;border:4px solid;border-image:url("assets/ui/slot.png") 2/4px stretch;background-color:#0e0c09}
+.bar{height:14px;padding:0;border:4px solid;border-image:url("assets/ui/slot.png") 2/4px stretch;background:#0e0c09}
+.bar i{background:repeating-linear-gradient(90deg,#0000 0 10px,#0006 10px 12px),linear-gradient(#e9906a 0 2px,#c4553c 2px 4px,#8e3528 4px)}
+.bar.exp i{background:repeating-linear-gradient(90deg,#0000 0 10px,#0004 10px 12px),linear-gradient(#f6dc84 0 2px,#dcb04a 2px 4px,#b98832 4px)}
+.tag .bar{height:12px;border-width:4px}
+#battle{border-width:16px;left:50%;right:auto;translate:-50% 0;width:min(920px,100vw);bottom:0;padding:4px 8px calc(2px + env(safe-area-inset-bottom))}#round{color:var(--lamp)}
+.party li{gap:2px 8px}
+dialog{padding:8px 10px}.pass{border:10px solid;border-image:url("assets/ui/chip.png") 5/10px stretch;padding:4px 8px}
+@media(max-width:640px){dialog{padding:4px}.acts button{padding:0 2px}#battle{padding:0 0 env(safe-area-inset-bottom)}}
